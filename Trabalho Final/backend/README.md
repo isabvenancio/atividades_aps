@@ -9,6 +9,7 @@ Requer Node 20 ou superior. A partir da raiz do repositório:
 ```bash
 cd "Trabalho Final/backend"
 npm install
+npm run seed     # prepara o SQLite com dados de desenvolvimento
 npm run dev      # API em http://localhost:3000
 npm test         # Jest + Supertest
 npm run lint     # ESLint
@@ -29,6 +30,14 @@ backend/
 
 `app.js` exporta `criarApp()` para os testes subirem a API sem abrir porta.
 
+## Dados de desenvolvimento
+
+O backend usa SQLite com `better-sqlite3`. Por padrão, o arquivo fica em `backend/vazaapp.sqlite`. Defina `SQLITE_PATH` para usar outro arquivo ou passe `:memory:` a `abrirBanco` nos testes.
+
+`npm run seed` prepara duas categorias ativas, Trabalho e Família, e uma arquivada. A conta de desenvolvimento `conta-dev` tem a destinatária Rita (`dest-rita`). A segunda conta, `conta-outra`, tem Caio (`dest-caio`). A carga pode ser repetida e preserva os dados já gravados.
+
+Em desenvolvimento e nos testes, o cabeçalho `Authorization: Bearer dev:conta-dev` identifica a sessão. Em produção esse mecanismo fica desativado. O rascunho pertence à conta identificada pelo cabeçalho.
+
 ## Dependências que entram nas tasks
 
 Cada task instala o que precisa, para o `package.json` mostrar quem trouxe o quê:
@@ -37,8 +46,147 @@ Cada task instala o que precisa, para o `package.json` mostrar quem trouxe o qu�
 |---|---|
 | `better-sqlite3` | P04 |
 
-## Contrato da API
+## Contrato da API — UC-013
 
-UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), seção 5.
+Especificação completa: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), seção 5.
 
-Os exemplos de requisição e resposta de cada endpoint entram aqui na task P12.
+Autenticação provisória: todas as rotas exigem `Authorization: Bearer dev:<contaId>`. Sem ele ou com valor inválido, a resposta é 401.
+
+### `POST /api/pedidos` — Criar rascunho de pedido
+
+**Request — com destinatário cadastrado (A2)**
+
+```bash
+curl -X POST http://localhost:3000/api/pedidos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer dev:conta-dev" \
+  -d '{
+    "titulo": "Atraso na reunião",
+    "situacao": "Cheguei 30 minutos atrasado na reunião de segunda.",
+    "categoriaId": "cat-trabalho",
+    "contexto": "Foi a terceira vez neste mês.",
+    "destinatarioId": "dest-rita"
+  }'
+```
+
+**Request — com destinatário direto (A3)**
+
+```bash
+curl -X POST http://localhost:3000/api/pedidos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer dev:conta-dev" \
+  -d '{
+    "titulo": "Atraso na reunião",
+    "destinatario": { "nome": "Rita", "tipo": "superior", "proximidade": "baixa" }
+  }'
+```
+
+**Request — apenas título (A1)**
+
+```bash
+curl -X POST http://localhost:3000/api/pedidos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer dev:conta-dev" \
+  -d '{ "titulo": "Atraso na reunião" }'
+```
+
+**Response 201 Created**
+
+```json
+{
+  "id": "5d0c1f90-3a1b-4e55-8b8a-7a6a0c9e1b21",
+  "titulo": "Atraso na reunião",
+  "estado": "rascunho",
+  "situacao": null,
+  "categoria": null,
+  "destinatario": null,
+  "contexto": null,
+  "dadosFaltantesParaGerar": ["situacao", "categoria", "destinatario"],
+  "criadoEm": "2026-11-23T14:03:11.000Z"
+}
+```
+
+Com destinatário e categoria, `destinatario` vem como `{ "nome": "Rita", "tipo": "superior", "proximidade": "baixa", "origem": "direto" }` e `categoria` como `{ "id": "cat-trabalho", "nome": "Trabalho" }`.
+
+**Response 400 Bad Request**
+
+```json
+{
+  "erro": "DADOS_INVALIDOS",
+  "mensagem": "Corrija os campos indicados e tente novamente.",
+  "campos": [
+    { "campo": "titulo", "mensagem": "Informe um título para o pedido." },
+    { "campo": "destinatario.tipo", "mensagem": "Escolha um tipo de destinatário válido." }
+  ]
+}
+```
+
+**Response 401 Unauthorized**
+
+```json
+{
+  "erro": "SESSAO_INVALIDA",
+  "mensagem": "Entre na sua conta para continuar."
+}
+```
+
+**Response 404 Not Found** — destinatário de outra conta ou inexistente
+
+```json
+{
+  "erro": "DESTINATARIO_NAO_ENCONTRADO",
+  "mensagem": "Destinatário não encontrado."
+}
+```
+
+**Response 500 Internal Server Error**
+
+```json
+{
+  "erro": "FALHA_AO_SALVAR",
+  "mensagem": "Não foi possível salvar o pedido. Tente novamente."
+}
+```
+
+### `GET /api/categorias` — Listar categorias ativas
+
+**Request**
+
+```bash
+curl http://localhost:3000/api/categorias \
+  -H "Authorization: Bearer dev:conta-dev"
+```
+
+**Response 200 OK**
+
+```json
+[
+  { "id": "cat-trabalho", "nome": "Trabalho" },
+  { "id": "cat-familia", "nome": "Família" }
+]
+```
+
+### `GET /api/destinatarios` — Listar destinatários da conta
+
+**Request**
+
+```bash
+curl http://localhost:3000/api/destinatarios \
+  -H "Authorization: Bearer dev:conta-dev"
+```
+
+**Response 200 OK**
+
+```json
+[
+  {
+    "id": "dest-rita",
+    "nome": "Rita",
+    "tipo": "colega",
+    "proximidade": "media",
+    "conta_id": "conta-dev"
+  }
+]
+```
+
+Respostas 401 e 500 seguem o mesmo padrão de `/api/pedidos`.
