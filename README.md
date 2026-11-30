@@ -29,7 +29,7 @@ A documentação do projeto está organizada nos seguintes arquivos:
 
 - [Regras de Negócio](Atividades/Atividade%202/regras_de_negocio.pdf)
 - [Requisitos Funcionais e Não Funcionais](Atividades/Atividade%202/requisitos.pdf)
-- [Documento Casos de Uso](Atividades/Atividade%2026%20de%20Agosto/casos_de_uso.pdf)
+- [Documento Casos de Uso](Atividades/Atividade%2026%20de%20Agosto/casos_de_uso_corrigido.pdf)
 - [Diagrama Casos de Uso](Atividades/Atividade%2026%20de%20Agosto/diagrama_casos_de_uso.svg)
 - [Diagrama de Sequencia](Atividades/Atividade%204/Diagramas%20Sequencias/) -> pasta Diagramas Sequencia com arquivos em .svg
 
@@ -37,6 +37,7 @@ A documentação do projeto está organizada nos seguintes arquivos:
 
 O caso de uso implementado fica em [`Trabalho Final/`](Trabalho%20Final/), com back-end (Node.js, Express e SQLite) e front-end (React com Vite).
 
+- [Apresentação da entrega](Trabalho%20Final/APRESENTACAO.md)
 - [Visão geral e como rodar](Trabalho%20Final/README.md)
 - [Especificação e contrato da API](Trabalho%20Final/docs/uc-013-especificacao.md)
 - [Diagrama de classes](Trabalho%20Final/docs/diagrama-classes-uc-013.md)
