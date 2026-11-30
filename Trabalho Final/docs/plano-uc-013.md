@@ -230,6 +230,8 @@ O status é o do Jira em 23/11/2026.
 
 Em 30/11/2026, os testes de integração e a documentação da P12 foram atualizados na branch da task; o status no Jira não foi verificado.
 
+Em 30/11/2026, a implementação e os testes da P10 foram concluídos na branch da task; o status no Jira não foi verificado.
+
 **Diferenças em relação à seção 1:**
 - Os PRs da T00 à P03 (#5 a #8) foram integrados direto na `main`, e não na branch de feature. A branch de feature foi atualizada com a `main` em seguida, por isso tem o mesmo conteúdo.
 - A branch de feature já foi levada para a `main` antes do PR final, nos PRs [#9](https://github.com/isabvenancio/atividades_aps/pull/9) (19/11, até o diagrama de classes) e [#16](https://github.com/isabvenancio/atividades_aps/pull/16) (23/11, até a P09).
