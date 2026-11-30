@@ -1,6 +1,6 @@
 # Diagrama de casos de uso do VazaApp
 
-[Abrir o diagrama geral](diagrama_casos_de_uso.svg) · [Consultar as fichas dos 35 casos de uso](casos_de_uso.pdf)
+[Abrir o diagrama geral](diagrama_casos_de_uso.svg) · [Consultar as fichas dos 35 casos de uso](casos_de_uso_corrigido.pdf)
 
 O serviço de e-mail participa da recuperação de acesso (UC-004). O encerramento de sessão (UC-003) é compartilhado entre Usuário e Administrador. Solicitar uma nova sugestão (UC-018) inclui a geração de uma sugestão personalizada (UC-017).
 
