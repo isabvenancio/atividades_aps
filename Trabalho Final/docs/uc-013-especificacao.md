@@ -1,6 +1,6 @@
 # UC-013 — Criar pedido de desculpa (especificação para implementação)
 
-> Resumo operacional do UC-013 de `Atividades/Atividade 26 de Agosto/casos_de_uso.pdf`, com rastreabilidade em RF-013, RN-003, RN-007 e RN-008. O documento original continua sendo a fonte oficial. Este arquivo existe para o front e o back trabalharem em paralelo sobre o mesmo contrato.
+> Resumo operacional do UC-013 do documento de casos de uso (`Atividades/Atividade 26 de Agosto/casos_de_uso_corrigido.pdf`), com rastreabilidade em RF-013, RN-003, RN-007 e RN-008. O documento original continua sendo a fonte oficial. Este arquivo existe para o front e o back trabalharem em paralelo sobre o mesmo contrato.
 
 ## 1. Resumo
 
@@ -200,7 +200,9 @@ Dependências: `controller → service → domain` e `service → repository`. O
 
 ## 7. Diagrama de sequência
 
-Fonte oficial: `Atividades/Atividade 4/Diagramas Sequencias/UC-013.svg`.
+![Diagrama de sequência do UC-013](diagramas/uc-013-sequencia.svg)
+
+Cópia de `Atividades/Atividade 4/Diagramas Sequencias/UC-013.svg`. A explicação das interações está na [apresentação](../APRESENTACAO.md), seção 2.1.
 
 ## 8. Diagrama de classes
 
