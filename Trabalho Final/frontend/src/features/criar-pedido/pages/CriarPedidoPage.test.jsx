@@ -13,6 +13,7 @@ describe('CriarPedidoPage', () => {
   });
 
   test('carrega categorias e destinatários ao abrir', async () => {
+    const user = userEvent.setup();
     const categorias = [
       { id: 'cat-trabalho', nome: 'Trabalho' },
       { id: 'cat-familia', nome: 'Família' },
@@ -29,7 +30,7 @@ describe('CriarPedidoPage', () => {
       sucesso: true,
       destinatarios,
     });
-    useCriarPedido.mockReturnValueOnce({
+    useCriarPedido.mockReturnValue({
       estado: 'ocioso',
       erros: null,
       pedido: null,
@@ -42,8 +43,9 @@ describe('CriarPedidoPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/Trabalho/)).toBeInTheDocument();
       expect(screen.getByText(/Família/)).toBeInTheDocument();
-      expect(screen.getByText(/Rita/)).toBeInTheDocument();
     });
+    await user.selectOptions(screen.getByLabelText('Destinatário'), 'cadastrado');
+    expect(screen.getByText('Rita')).toBeInTheDocument();
   });
 
   test('mostra RascunhoSalvo após salvar com sucesso', async () => {
@@ -62,7 +64,7 @@ describe('CriarPedidoPage', () => {
       sucesso: true,
       destinatarios: [],
     });
-    useCriarPedido.mockReturnValueOnce({
+    useCriarPedido.mockReturnValue({
       estado: 'sucesso',
       erros: null,
       pedido,
@@ -85,10 +87,10 @@ describe('CriarPedidoPage', () => {
       status: 500,
     });
     pedidoApi.listarDestinatarios.mockResolvedValueOnce({
-      sucesso: false,
-      status: 500,
+      sucesso: true,
+      destinatarios: [],
     });
-    useCriarPedido.mockReturnValueOnce({
+    useCriarPedido.mockReturnValue({
       estado: 'ocioso',
       erros: null,
       pedido: null,
@@ -115,7 +117,7 @@ describe('CriarPedidoPage', () => {
       sucesso: true,
       destinatarios: [],
     });
-    useCriarPedido.mockReturnValueOnce({
+    useCriarPedido.mockReturnValue({
       estado: 'ocioso',
       erros: null,
       pedido: null,
@@ -152,7 +154,7 @@ describe('CriarPedidoPage', () => {
       sucesso: true,
       destinatarios: [],
     });
-    useCriarPedido.mockReturnValueOnce({
+    useCriarPedido.mockReturnValue({
       estado: 'ocioso',
       erros: null,
       pedido: null,

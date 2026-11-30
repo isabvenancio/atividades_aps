@@ -47,4 +47,19 @@ UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), se
 
 [`CriarPedidoPage`](src/features/criar-pedido/pages/CriarPedidoPage.jsx) carrega categorias e destinatários e usa o cliente e o hook da P10; [`RascunhoSalvo`](src/features/criar-pedido/components/RascunhoSalvo.jsx) apresenta os dados que faltam para gerar uma sugestão.
 
-Em 30/11/2026, a branch P11 ainda depende da integração da P10. A página não está conectada ao `App.jsx` nem à rota `/pedidos/novo`, portanto o fluxo de ponta a ponta ainda não foi validado. Após integrar a P10 e conectar a rota, execute `npm test` e `npm run lint` e teste o fluxo com o backend.
+Em 30/11/2026, a P10 foi integrada à branch P11. A página ainda não está conectada ao `App.jsx` nem à rota `/pedidos/novo`, portanto o fluxo de ponta a ponta ainda não foi validado.
+
+Na branch P11, `npm test` passou com 52 testes; `npm run lint` e `npm run build` também passaram.
+
+## P10 — Cliente da API e hook de criação
+
+O cliente [`pedidoApi.js`](src/compartilhado/api/pedidoApi.js) chama `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios`, usando a sessão provisória `Bearer dev:conta-dev`. O hook [`useCriarPedido.js`](src/compartilhado/hooks/useCriarPedido.js) expõe `criar`, `limpar`, `pedido`, `erros` e os estados `ocioso`, `carregando`, `sucesso` e `erro`. Ele trata respostas 400, 401, 404 e 500, além de falhas de conexão.
+
+A P10 não inclui uma tela: a integração visual é responsabilidade da P11. Para verificar a P10 a partir de `frontend/`:
+
+```bash
+npm test -- src/compartilhado/api/pedidoApi.test.js src/compartilhado/hooks/useCriarPedido.test.js
+npm run lint
+```
+
+Em 30/11/2026, os 20 testes desses arquivos e o lint passaram. O `npm test` completo do frontend também passou, com 21 testes.

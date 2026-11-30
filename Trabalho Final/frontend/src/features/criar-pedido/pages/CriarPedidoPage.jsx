@@ -9,13 +9,11 @@ export default function CriarPedidoPage() {
   const { estado, erros, pedido, criar, limpar } = useCriarPedido();
   const [categorias, setCategorias] = useState([]);
   const [destinatarios, setDestinatarios] = useState([]);
-  const [carregandoDados, setCarregandoDados] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState(null);
 
   // Carrega categorias e destinatários ao abrir a página
   useEffect(() => {
     async function carregarDados() {
-      setCarregandoDados(true);
       setErroCarregamento(null);
 
       try {
@@ -37,10 +35,8 @@ export default function CriarPedidoPage() {
         } else if (respostaDestinatarios.status !== 401) {
           setErroCarregamento('Não foi possível carregar os destinatários. Tente novamente.');
         }
-      } catch (erro) {
+      } catch {
         setErroCarregamento('Não foi possível conectar ao servidor. Tente novamente.');
-      } finally {
-        setCarregandoDados(false);
       }
     }
 

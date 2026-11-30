@@ -228,7 +228,9 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 
 O status é o do Jira em 23/11/2026.
 
-Em 30/11/2026, a P11 possui componentes de página e rascunho salvo, mas depende da integração da P10 e ainda precisa da rota e da validação de ponta a ponta. O status no Jira não foi verificado.
+Em 30/11/2026, a P11 possui componentes de página e rascunho salvo e recebeu a P10; ainda precisa da rota e da validação de ponta a ponta. O status no Jira não foi verificado.
+
+Em 30/11/2026, a implementação e os testes da P10 foram concluídos na branch da task; o status no Jira não foi verificado.
 
 **Diferenças em relação à seção 1:**
 - Os PRs da T00 à P03 (#5 a #8) foram integrados direto na `main`, e não na branch de feature. A branch de feature foi atualizada com a `main` em seguida, por isso tem o mesmo conteúdo.
