@@ -1,11 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import CriarPedidoPage from './CriarPedidoPage';
 import { pedidoApi } from '../../../compartilhado/api/pedidoApi';
 import { useCriarPedido } from '../../../compartilhado/hooks/useCriarPedido';
 
 vi.mock('../../../compartilhado/api/pedidoApi');
 vi.mock('../../../compartilhado/hooks/useCriarPedido');
+
+function renderPagina() {
+  return render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CriarPedidoPage /></MemoryRouter>);
+}
 
 describe('CriarPedidoPage', () => {
   beforeEach(() => {
@@ -38,7 +43,7 @@ describe('CriarPedidoPage', () => {
       limpar: vi.fn(),
     });
 
-    render(<CriarPedidoPage />);
+    renderPagina();
 
     await waitFor(() => {
       expect(screen.getByText(/Trabalho/)).toBeInTheDocument();
@@ -72,7 +77,7 @@ describe('CriarPedidoPage', () => {
       limpar: vi.fn(),
     });
 
-    render(<CriarPedidoPage />);
+    renderPagina();
 
     await waitFor(() => {
       expect(screen.getByText(/Rascunho salvo/)).toBeInTheDocument();
@@ -98,7 +103,7 @@ describe('CriarPedidoPage', () => {
       limpar: vi.fn(),
     });
 
-    render(<CriarPedidoPage />);
+    renderPagina();
 
     await waitFor(() => {
       expect(screen.getByText(/Não foi possível carregar as categorias/)).toBeInTheDocument();
@@ -125,7 +130,7 @@ describe('CriarPedidoPage', () => {
       limpar: vi.fn(),
     });
 
-    render(<CriarPedidoPage />);
+    renderPagina();
 
     await waitFor(() => {
       expect(screen.getByRole('textbox', { name: 'Título' })).toBeInTheDocument();
@@ -162,7 +167,7 @@ describe('CriarPedidoPage', () => {
       limpar: mockLimpar,
     });
 
-    render(<CriarPedidoPage />);
+    renderPagina();
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
