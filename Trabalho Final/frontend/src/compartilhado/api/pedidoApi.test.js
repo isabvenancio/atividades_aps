@@ -1,6 +1,7 @@
 import { pedidoApi } from './pedidoApi';
 
-global.fetch = vi.fn();
+const fetchMock = vi.fn();
+vi.stubGlobal('fetch', fetchMock);
 
 describe('pedidoApi', () => {
   beforeEach(() => {
@@ -15,7 +16,7 @@ describe('pedidoApi', () => {
         estado: 'rascunho',
         dadosFaltantesParaGerar: ['situacao', 'categoria', 'destinatario'],
       };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         status: 201,
         json: async () => pedido,
@@ -24,7 +25,7 @@ describe('pedidoApi', () => {
       const resultado = await pedidoApi.criarPedido({ titulo: 'Atraso' });
 
       expect(resultado).toEqual({ sucesso: true, status: 201, pedido });
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         '/api/pedidos',
         expect.objectContaining({
           method: 'POST',
@@ -42,7 +43,7 @@ describe('pedidoApi', () => {
         erro: 'DADOS_INVALIDOS',
         campos: [{ campo: 'titulo', mensagem: 'Informe um título para o pedido.' }],
       };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 400,
         json: async () => erro,
@@ -55,7 +56,7 @@ describe('pedidoApi', () => {
 
     test('401: retorna erro de sessão inválida', async () => {
       const erro = { erro: 'SESSAO_INVALIDA', mensagem: 'Entre na sua conta para continuar.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 401,
         json: async () => erro,
@@ -68,7 +69,7 @@ describe('pedidoApi', () => {
 
     test('404: retorna erro de destinatário não encontrado', async () => {
       const erro = { erro: 'DESTINATARIO_NAO_ENCONTRADO', mensagem: 'Destinatário não encontrado.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 404,
         json: async () => erro,
@@ -81,7 +82,7 @@ describe('pedidoApi', () => {
 
     test('500: retorna erro do servidor', async () => {
       const erro = { erro: 'FALHA_AO_SALVAR', mensagem: 'Não foi possível salvar o pedido. Tente novamente.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 500,
         json: async () => erro,
@@ -99,7 +100,7 @@ describe('pedidoApi', () => {
         { id: 'cat-trabalho', nome: 'Trabalho' },
         { id: 'cat-familia', nome: 'Família' },
       ];
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: async () => categorias,
@@ -108,7 +109,7 @@ describe('pedidoApi', () => {
       const resultado = await pedidoApi.listarCategorias();
 
       expect(resultado).toEqual({ sucesso: true, status: 200, categorias });
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         '/api/categorias',
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -120,7 +121,7 @@ describe('pedidoApi', () => {
 
     test('401: retorna erro de sessão inválida', async () => {
       const erro = { erro: 'SESSAO_INVALIDA', mensagem: 'Entre na sua conta para continuar.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 401,
         json: async () => erro,
@@ -133,7 +134,7 @@ describe('pedidoApi', () => {
 
     test('500: retorna erro do servidor', async () => {
       const erro = { erro: 'FALHA_AO_CONSULTAR', mensagem: 'Erro ao consultar categorias.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 500,
         json: async () => erro,
@@ -150,7 +151,7 @@ describe('pedidoApi', () => {
       const destinatarios = [
         { id: 'dest-rita', nome: 'Rita', tipo: 'superior', proximidade: 'media' },
       ];
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: async () => destinatarios,
@@ -159,7 +160,7 @@ describe('pedidoApi', () => {
       const resultado = await pedidoApi.listarDestinatarios();
 
       expect(resultado).toEqual({ sucesso: true, status: 200, destinatarios });
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         '/api/destinatarios',
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -171,7 +172,7 @@ describe('pedidoApi', () => {
 
     test('401: retorna erro de sessão inválida', async () => {
       const erro = { erro: 'SESSAO_INVALIDA', mensagem: 'Entre na sua conta para continuar.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 401,
         json: async () => erro,
@@ -184,7 +185,7 @@ describe('pedidoApi', () => {
 
     test('500: retorna erro do servidor', async () => {
       const erro = { erro: 'FALHA_AO_CONSULTAR', mensagem: 'Erro ao consultar destinatários.' };
-      global.fetch.mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 500,
         json: async () => erro,

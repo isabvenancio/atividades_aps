@@ -191,7 +191,7 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 | P07 | Matheus | `matheus/P07-formulario-pedido` | CSC-24 | Gabriela | | |
 | P08 | Matheus | `matheus/P08-validacao-destinatario-cancelar` | CSC-25 | Gabriela | | |
 | P09 | Matheus | `matheus/P09-testes-formulario` | CSC-30 | Isabella | | |
-| P10 | Gabriela | `gabriela/P10-cliente-api-hook` | CSC-31 | Matheus | | |
+| P10 | Gabriela | `gabriela/P10-cliente-api-hook` | CSC-31 | Matheus | | Implementação e testes concluídos; PR, revisão e merge não verificados |
 | P11 | Gabriela | `gabriela/P11-pagina-criar-pedido` | CSC-26 | Matheus | | |
 | P12 | Gabriela | `gabriela/P12-testes-integracao-api` | CSC-32 | Carolina | | |
 | P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | | |

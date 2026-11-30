@@ -1,4 +1,4 @@
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useCriarPedido } from './useCriarPedido';
 import { pedidoApi } from '../api/pedidoApi';
 
@@ -190,23 +190,28 @@ describe('useCriarPedido', () => {
   });
 
   test('carregando muda para estado carregando durante a requisição', async () => {
+    let resolver;
     const promise = new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          sucesso: true,
-          status: 201,
-          pedido: { id: '123', titulo: 'Atraso' },
-        });
-      }, 50);
+      resolver = resolve;
     });
     pedidoApi.criarPedido.mockReturnValueOnce(promise);
 
     const { result } = renderHook(() => useCriarPedido());
+    let criacao;
+
+    act(() => {
+      criacao = result.current.criar({ titulo: 'Atraso' });
+    });
+
+    expect(result.current.estado).toBe('carregando');
 
     await act(async () => {
-      const promiseChain = result.current.criar({ titulo: 'Atraso' });
-      expect(result.current.estado).toBe('carregando');
-      await promiseChain;
+      resolver({
+        sucesso: true,
+        status: 201,
+        pedido: { id: '123', titulo: 'Atraso' },
+      });
+      await criacao;
     });
 
     expect(result.current.estado).toBe('sucesso');

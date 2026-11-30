@@ -35,3 +35,16 @@ frontend/src/
 ## Contrato com o back
 
 UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), seção 5.
+
+## P10 — Cliente da API e hook de criação
+
+O cliente [`pedidoApi.js`](src/compartilhado/api/pedidoApi.js) chama `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios`, usando a sessão provisória `Bearer dev:conta-dev`. O hook [`useCriarPedido.js`](src/compartilhado/hooks/useCriarPedido.js) expõe `criar`, `limpar`, `pedido`, `erros` e os estados `ocioso`, `carregando`, `sucesso` e `erro`. Ele trata respostas 400, 401, 404 e 500, além de falhas de conexão.
+
+A P10 não inclui uma tela: a integração visual é responsabilidade da P11. Para verificar a P10 a partir de `frontend/`:
+
+```bash
+npm test -- src/compartilhado/api/pedidoApi.test.js src/compartilhado/hooks/useCriarPedido.test.js
+npm run lint
+```
+
+Em 30/11/2026, os 20 testes desses arquivos e o lint passaram. O `npm test` completo do frontend também passou, com 21 testes.

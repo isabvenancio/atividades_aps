@@ -57,7 +57,7 @@ export function useCriarPedido() {
       setErros([{ campo: 'geral', mensagem: 'Não foi possível salvar o pedido. Tente novamente.' }]);
       setEstado('erro');
       return { sucesso: false, tipo: 'servidor', mensagem: 'Não foi possível salvar o pedido. Tente novamente.' };
-    } catch (erro) {
+    } catch {
       // Erro de rede ou parsing
       setErros([{ campo: 'geral', mensagem: 'Não foi possível conectar ao servidor. Tente novamente.' }]);
       setEstado('erro');
