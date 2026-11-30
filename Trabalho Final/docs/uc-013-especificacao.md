@@ -1,6 +1,6 @@
 # UC-013 — Criar pedido de desculpa (especificação para implementação)
 
-> Resumo operacional do UC-013 de `Atividade 26 de Agosto/casos_de_uso.pdf`, com rastreabilidade em RF-013, RN-003, RN-007 e RN-008. O documento original continua sendo a fonte oficial. Este arquivo existe para o front e o back trabalharem em paralelo sobre o mesmo contrato.
+> Resumo operacional do UC-013 do documento de casos de uso (`Atividades/Atividade 26 de Agosto/casos_de_uso_corrigido.pdf`), com rastreabilidade em RF-013, RN-003, RN-007 e RN-008. O documento original continua sendo a fonte oficial. Este arquivo existe para o front e o back trabalharem em paralelo sobre o mesmo contrato.
 
 ## 1. Resumo
 
@@ -46,26 +46,33 @@
 | CA-013.2 | Destinatário direto permite criar pedido sem cadastro reutilizável | CT-013.2 | Título, situação, categoria ativa e destinatário direto `Rita / superior / baixa` | Rascunho salvo com esses dados; **nenhum** destinatário novo na coleção |
 | CA-013.3 | Escolher destinatário guarda a fotografia do momento | CT-013.3 | Criar rascunho com `Rita / colega / média`; depois alterar o cadastro para `amigo / alta` | O pedido continua `colega / média` |
 
-Cenários adicionais propostos pelo grupo (cobrem E1 e RN-003):
+Cenários adicionais propostos pelo grupo e implementados (cobrem E1 e RN-003):
 
 | CT | Cenário | Esperado |
 |---|---|---|
-| CT-013.4 (proposto) | Criar pedido sem sessão ou com token inválido | 401; nenhum pedido criado |
-| CT-013.5 (proposto) | Escolher `destinatarioId` que pertence a **outra** conta | 404 genérico; nenhum pedido criado; nenhum dado do outro usuário na resposta |
+| CT-013.4 | Criar pedido sem sessão ou com token inválido | 401; nenhum pedido criado |
+| CT-013.5 | Escolher `destinatarioId` que pertence a **outra** conta | 404 genérico; nenhum pedido criado; nenhum dado do outro usuário na resposta |
 
-## 4. Decisões propostas (confirmar com o grupo)
+Os testes automatizados de cada cenário estão em [`rastreabilidade-uc-013.md`](rastreabilidade-uc-013.md).
 
-- **Título:** obrigatório, após `trim()` entre 1 e 100 caracteres.
-- **Situação e contexto:** opcionais, até 500 caracteres cada.
-- **Categoria:** opcional no rascunho, mas, se informada, precisa existir **e estar ativa** (CT-013.2 pede categoria ativa).
-- **Destinatário:** envie `destinatarioId` **ou** `destinatario`, nunca os dois (400). `tipo` ∈ `familiar | amigo | colega | superior | outro`; `proximidade` ∈ `baixa | media | alta` (a interface mostra "média"). Nome obrigatório.
-- **Fotografia:** o pedido grava `destinatario_nome`, `destinatario_tipo`, `destinatario_proximidade` e `destinatario_origem` (`cadastrado` ou `direto`). Alterar o cadastro depois **não** muda o pedido.
-- **Estado:** o servidor define `rascunho`. O cliente não envia estado nem dono do pedido; o dono vem da sessão.
-- **"Pronto para gerar"** (RN-008) exige situação, categoria ativa e destinatário com tipo e proximidade válidos. A resposta traz `dadosFaltantesParaGerar` com os que faltam.
-- **Sessão provisória:** o login (UC-002) ainda não existe. Usamos um middleware `autenticar` com `Authorization: Bearer dev:<contaId>`, ativo **só fora de produção**. Quando o UC-002 existir, só a implementação do middleware muda. O resto do código usa `req.contaId`.
-- **Categorias e destinatários** ainda não têm cadastro (UC-009 e UC-027). Esta entrega usa dados de teste (`npm run seed`) e endpoints **somente de leitura**.
+## 4. Decisões adotadas
 
-Registrar a decisão final aqui no PR da P13.
+As decisões abaixo foram propostas no início do trabalho e implementadas como estão. A coluna "Onde" aponta o código que as garante.
+
+| Decisão | Onde |
+|---|---|
+| **Título:** obrigatório, após `trim()` entre 1 e 100 caracteres. | `PedidoPolicy.validar` (`LIMITE_TITULO`); no front, `validarRascunho` e `maxLength` |
+| **Situação e contexto:** opcionais, até 500 caracteres cada. | `PedidoPolicy.validar` (`LIMITE_TEXTO`) |
+| **Categoria:** opcional no rascunho, mas, se informada, precisa existir **e estar ativa** (CT-013.2 pede categoria ativa). | `PedidoService` com `CategoriaRepository.buscarAtivaPorId` |
+| **Destinatário:** envie `destinatarioId` **ou** `destinatario`, nunca os dois (400). `tipo` ∈ `familiar \| amigo \| colega \| superior \| outro`; `proximidade` ∈ `baixa \| media \| alta` (a interface mostra "média"). Nome obrigatório, até 100 caracteres. | `PedidoPolicy.validar`; no front, `SeletorDestinatario` e `lerRascunho` |
+| **Fotografia:** o pedido grava `destinatario_nome`, `destinatario_tipo`, `destinatario_proximidade` e `destinatario_origem` (`cadastrado` ou `direto`). Alterar o cadastro depois **não** muda o pedido. | `Pedido`, `PedidoService` e tabela `pedidos` |
+| **Estado:** o servidor define `rascunho`. O cliente não envia estado nem dono do pedido; o dono vem da sessão. | `Pedido.novoRascunho` e `autenticar` |
+| **"Pronto para gerar"** (RN-008) exige situação, categoria ativa e destinatário com tipo e proximidade válidos. A resposta traz `dadosFaltantesParaGerar` com os que faltam. | `Pedido.dadosFaltantesParaGerar` |
+| **Sessão provisória:** o login (UC-002) ainda não existe. O middleware `autenticar` aceita `Authorization: Bearer dev:<contaId>` **só fora de produção** (`NODE_ENV` igual a `development` ou `test`; sem `NODE_ENV` definido, vale `development`). Quando o UC-002 existir, só a implementação do middleware muda. O resto do código usa `req.contaId`. | `compartilhado/auth/autenticar.js` |
+| **Categorias e destinatários** ainda não têm cadastro (UC-009 e UC-027). Esta entrega usa dados de teste (`npm run seed`) e endpoints **somente de leitura**. | `seed.js`, `GET /api/categorias`, `GET /api/destinatarios` |
+| **Erros inesperados** respondem 500 sem detalhes internos e ficam registrados no console do servidor (B01). | `tratarErro` |
+
+Atenção para a implantação: como a sessão de desenvolvimento vale quando `NODE_ENV` não está definido, um servidor publicado precisa rodar com `NODE_ENV=production`.
 
 ## 5. Contrato da API
 
@@ -131,6 +138,8 @@ Com destinatário e categoria, `destinatario` vem como `{ "nome": "Rita", "tipo"
 }
 ```
 
+Quando o corpo não é um JSON válido ou passa do limite de tamanho, a resposta é a mesma, com `campos: [{ "campo": "corpo", "mensagem": "Envie um objeto JSON válido dentro do limite de tamanho." }]`.
+
 **404 Not Found** — E1 (destinatário de outra conta ou inexistente, sem diferenciar)
 
 ```json
@@ -149,7 +158,13 @@ Com destinatário e categoria, `destinatario` vem como `{ "nome": "Rita", "tipo"
 
 ### `GET /api/destinatarios` — apoio ao formulário
 
-`200` → `[{ "id": "dest-rita", "nome": "Rita", "tipo": "colega", "proximidade": "media" }]`. Retorna **apenas os da conta da sessão**.
+`200` → `[{ "id": "dest-rita", "nome": "Rita", "tipo": "colega", "proximidade": "media" }]`. Retorna **apenas os da conta da sessão**, com `Cache-Control: private, no-store`, porque são dados pessoais.
+
+**Erros das rotas de apoio:** 401 `SESSAO_INVALIDA` sem sessão, como nas outras rotas. Se a consulta falhar:
+
+```json
+500 { "erro": "FALHA_AO_CONSULTAR", "mensagem": "Não foi possível carregar os dados. Tente novamente." }
+```
 
 Regras do contrato:
 - Mensagens em português, sem código interno nem stack trace (RNF-003).
@@ -163,22 +178,32 @@ Organização por funcionalidade, com camadas dentro do módulo. A estrutura bas
 ```
 Trabalho Final/
 ├── backend/src/
-│   ├── compartilhado/auth/   # middleware autenticar (sessão provisória)            → P05
+│   ├── app.js                # criarApp(): monta repositórios, serviço e rotas       → P05, P06
+│   ├── compartilhado/auth/   # autenticar.js (sessão provisória)                    → P05
 │   ├── pedidos/
-│   │   ├── domain/           # Pedido, PedidoPolicy                                 → P01
+│   │   ├── domain/           # Pedido, PedidoPolicy, constantes, erros              → P01
 │   │   ├── service/          # PedidoService.criarRascunho                          → P02, P03
-│   │   ├── repository/       # PedidoRepository, DestinatarioRepository,
-│   │   │                     # CategoriaRepository (SQLite) + seed                  → P04
-│   │   └── controller/       # POST /api/pedidos, GET /api/categorias,
-│   │                         # GET /api/destinatarios                               → P05, P06, P12
+│   │   ├── repository/       # banco.js (tabelas), repositorios.js
+│   │   │                     # (PedidoRepositorySqlite, CategoriaRepositorySqlite,
+│   │   │                     # DestinatarioRepositorySqlite), seed.js               → P04
+│   │   └── controller/       # PedidoController (POST /api/pedidos,
+│   │                         # GET /api/categorias, GET /api/destinatarios),
+│   │                         # tratarErro                                           → P05, P06, P12
 └── frontend/src/features/criar-pedido/
-    ├── components/           # PedidoForm, SeletorDestinatario                      → P07, P08, P09
+    ├── rascunho.js           # lerRascunho, validarRascunho                         → P08
+    ├── components/           # PedidoForm, CampoPedido, SeletorDestinatario         → P07, P08, P09
     ├── api/                  # pedidoApi.js, useCriarPedido                         → P10
     └── pages/                # CriarPedidoPage, RascunhoSalvo                       → P11
 ```
 
-Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite.
+Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite. Situação em 23/11/2026: P01 a P09 implementadas; `api/` e `pages/` (P10 e P11) ainda não existem.
 
 ## 7. Diagrama de sequência
 
-Fonte oficial: `Atividade 4/Diagramas Sequencias/UC-013.svg`.
+![Diagrama de sequência do UC-013](diagramas/uc-013-sequencia.svg)
+
+Cópia de `Atividades/Atividade 4/Diagramas Sequencias/UC-013.svg`. A explicação das interações está na [apresentação](../APRESENTACAO.md), seção 2.1.
+
+## 8. Diagrama de classes
+
+[`diagrama-classes-uc-013.md`](diagrama-classes-uc-013.md): domínio, camadas do back-end, componentes do front-end, erros e banco de dados, com rastreabilidade para as linhas de vida do diagrama de sequência e para as tasks. Task D01 (CSC-33).
