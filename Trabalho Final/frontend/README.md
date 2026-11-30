@@ -47,9 +47,9 @@ UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), se
 
 [`CriarPedidoPage`](src/features/criar-pedido/pages/CriarPedidoPage.jsx) carrega categorias e destinatários e usa o cliente e o hook da P10; [`RascunhoSalvo`](src/features/criar-pedido/components/RascunhoSalvo.jsx) apresenta os dados que faltam para gerar uma sugestão.
 
-Em 30/11/2026, a P10 foi integrada à branch P11. A página ainda não está conectada ao `App.jsx` nem à rota `/pedidos/novo`, portanto o fluxo de ponta a ponta ainda não foi validado.
+Na página inicial, selecione **Criar pedido de desculpa** para acessar `/pedidos/novo`. Com o backend em execução e os dados de desenvolvimento carregados, informe um título e selecione **Salvar rascunho**. A tela de confirmação exibe os dados que ainda faltam para gerar uma sugestão. **Cancelar** descarta o formulário e retorna ao início.
 
-Na branch P11, `npm test` passou com 52 testes; `npm run lint` e `npm run build` também passaram.
+Em 30/11/2026, o fluxo com apenas título foi verificado no navegador com o backend e um banco em memória.
 
 ## P10 — Cliente da API e hook de criação
 

@@ -19,12 +19,12 @@ describe('RascunhoSalvo', () => {
   test('mostra mensagem quando nada falta', () => {
     render(<RascunhoSalvo dadosFaltantesParaGerar={[]} />);
     expect(screen.getByText(/Todos os dados foram preenchidos/)).toBeInTheDocument();
-    expect(screen.getByText(/Clique em "Gerar sugestão"/)).toBeInTheDocument();
+    expect(screen.getByText(/geração de sugestões ainda não está disponível/)).toBeInTheDocument();
   });
 
   test('mostra instruções para adicionar dados faltantes', () => {
     render(<RascunhoSalvo dadosFaltantesParaGerar={['situacao']} />);
-    expect(screen.getByText(/Volte para o formulário/)).toBeInTheDocument();
+    expect(screen.getByText(/complete os seguintes dados/)).toBeInTheDocument();
   });
 
   test('renderiza com array vazio por padrão', () => {
