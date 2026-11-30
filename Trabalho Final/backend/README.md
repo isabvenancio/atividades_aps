@@ -31,20 +31,11 @@ backend/
 `app.js` exporta `criarApp()` para os testes subirem a API sem abrir porta.
 
 ## Dados de desenvolvimento
-
 O backend usa SQLite com `better-sqlite3`. Por padrão, o arquivo fica em `backend/vazaapp.sqlite`. Defina `SQLITE_PATH` para usar outro arquivo ou passe `:memory:` a `abrirBanco` nos testes.
 
 `npm run seed` prepara duas categorias ativas, Trabalho e Família, e uma arquivada. A conta de desenvolvimento `conta-dev` tem a destinatária Rita (`dest-rita`). A segunda conta, `conta-outra`, tem Caio (`dest-caio`). A carga pode ser repetida e preserva os dados já gravados.
 
 Em desenvolvimento e nos testes, o cabeçalho `Authorization: Bearer dev:conta-dev` identifica a sessão. Em produção esse mecanismo fica desativado. O rascunho pertence à conta identificada pelo cabeçalho.
-
-## Dependências que entram nas tasks
-
-Cada task instala o que precisa, para o `package.json` mostrar quem trouxe o quê:
-
-| Pacote | Task |
-|---|---|
-| `better-sqlite3` | P04 |
 
 ## Contrato da API — UC-013
 
@@ -161,8 +152,8 @@ curl http://localhost:3000/api/categorias \
 
 ```json
 [
-  { "id": "cat-trabalho", "nome": "Trabalho" },
-  { "id": "cat-familia", "nome": "Família" }
+  { "id": "cat-familia", "nome": "Família", "descricao": "Situações em família." },
+  { "id": "cat-trabalho", "nome": "Trabalho", "descricao": "Situações do trabalho." }
 ]
 ```
 
@@ -183,10 +174,15 @@ curl http://localhost:3000/api/destinatarios \
     "id": "dest-rita",
     "nome": "Rita",
     "tipo": "colega",
-    "proximidade": "media",
-    "conta_id": "conta-dev"
+    "proximidade": "media"
   }
 ]
 ```
 
-Respostas 401 e 500 seguem o mesmo padrão de `/api/pedidos`.
+As rotas de apoio retornam 401 para sessão inválida e, em falhas de consulta, 500 com o código `FALHA_AO_CONSULTAR`.
+
+## Testes de integração — P12
+
+Os testes em [`tests/pedidos/rotaPedidos.test.js`](tests/pedidos/rotaPedidos.test.js) usam Supertest e SQLite em memória para verificar criação de rascunhos, fotografia do destinatário, isolamento entre contas e respostas de erro. Os testes das rotas de apoio também estão em [`tests/pedidos/rotasApoio.test.js`](tests/pedidos/rotasApoio.test.js).
+
+Em 30/11/2026, `npm test -- --runInBand` passou com 80 testes e `npm run lint` passou. A execução usou Node 24, compatível com a versão de `better-sqlite3` do projeto.

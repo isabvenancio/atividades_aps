@@ -44,6 +44,7 @@ describe('POST /api/pedidos — Integração', () => {
   });
 
   test('CT-013.2: 201 com destinatário direto (nenhum registro novo no repositório)', async () => {
+    const totalAntes = banco.prepare('SELECT COUNT(*) AS count FROM destinatarios').get().count;
     const resposta = await postar().send({
       titulo: 'Atraso na reunião',
       situacao: 'Cheguei 30 minutos atrasado',
@@ -69,8 +70,8 @@ describe('POST /api/pedidos — Integração', () => {
     });
 
     // Verifica que nenhum destinatário novo foi criado
-    const contagemDestinatarios = banco.prepare('SELECT COUNT(*) as count FROM destinatarios WHERE nome = ?').get('Rita');
-    expect(contagemDestinatarios.count).toBe(0);
+    const totalDepois = banco.prepare('SELECT COUNT(*) AS count FROM destinatarios').get().count;
+    expect(totalDepois).toBe(totalAntes);
 
     // Verifica fotografia no banco
     const pedidoNoBanco = banco.prepare(`
@@ -245,7 +246,7 @@ describe('POST /api/pedidos — Integração', () => {
 });
 
 describe('GET /api/categorias — Integração', () => {
-  test('200: retorna apenas categorias ativas da conta', async () => {
+  test('200: retorna apenas categorias ativas', async () => {
     const resposta = await request(app)
       .get('/api/categorias')
       .set('Authorization', 'Bearer dev:conta-dev');
@@ -266,8 +267,7 @@ describe('GET /api/categorias — Integração', () => {
     );
 
     // Verifica que a categoria inativa não foi retornada
-    const inativas = resposta.body.filter((cat) => cat.ativa === false);
-    expect(inativas.length).toBe(0);
+    expect(resposta.body.map((cat) => cat.id)).not.toContain('cat-arquivada');
   });
 
   test('401 exige sessão', async () => {
@@ -282,7 +282,7 @@ describe('GET /api/categorias — Integração', () => {
 
   test('500 simula falha ao consultar', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    banco.pragma('query_only = ON');
+    banco.close();
 
     const resposta = await request(app)
       .get('/api/categorias')
@@ -309,13 +309,12 @@ describe('GET /api/destinatarios — Integração', () => {
         nome: 'Rita',
         tipo: 'colega',
         proximidade: 'media',
-        conta_id: 'conta-dev',
       }),
     );
 
     // Verifica que destinatários de outra conta não foram retornados
-    const outraConta = resposta.body.filter((dest) => dest.conta_id === 'conta-outra');
-    expect(outraConta.length).toBe(0);
+    expect(resposta.body.map((dest) => dest.id)).not.toContain('dest-caio');
+    expect(resposta.body[0]).not.toHaveProperty('conta_id');
   });
 
   test('401 exige sessão', async () => {
@@ -330,7 +329,7 @@ describe('GET /api/destinatarios — Integração', () => {
 
   test('500 simula falha ao consultar', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    banco.pragma('query_only = ON');
+    banco.close();
 
     const resposta = await request(app)
       .get('/api/destinatarios')
@@ -388,4 +387,65 @@ describe('Isolamento de dados entre contas (RN-003)', () => {
     expect(resposta.body).not.toHaveProperty('nome');
     expect(resposta.body).not.toHaveProperty('tipo');
   });
+});
+
+test('201 usa a conta da sessão e o estado definido pelo servidor', async () => {
+  const resposta = await postar().send({ titulo: 'Reunião', contaId: 'outra', estado: 'enviado' });
+  expect(resposta.status).toBe(201);
+  expect(resposta.body).toMatchObject({
+    titulo: 'Reunião', estado: 'rascunho', dadosFaltantesParaGerar: ['situacao', 'categoria', 'destinatario'],
+  });
+  expect(resposta.body).not.toHaveProperty('contaId');
+  expect(banco.prepare('SELECT conta_id, estado FROM pedidos WHERE id = ?').get(resposta.body.id))
+    .toEqual({ conta_id: 'conta-dev', estado: 'rascunho' });
+});
+
+test('400 informa o campo que precisa de correção, inclusive para JSON inválido', async () => {
+  const semTitulo = await postar().send({ titulo: ' ' });
+  expect(semTitulo.status).toBe(400);
+  expect(semTitulo.body).toMatchObject({ erro: 'DADOS_INVALIDOS', campos: [{ campo: 'titulo' }] });
+  const invalido = await postar().type('json').send('{');
+  expect(invalido.status).toBe(400);
+  expect(invalido.body).toMatchObject({ erro: 'DADOS_INVALIDOS', campos: [{ campo: 'corpo' }] });
+});
+
+test('401 exige sessão antes de processar o corpo do pedido', async () => {
+  const resposta = await request(app).post('/api/pedidos').type('json').send('{');
+  expect(resposta.status).toBe(401);
+  expect(resposta.body).toEqual({ erro: 'SESSAO_INVALIDA', mensagem: 'Entre na sua conta para continuar.' });
+});
+
+test.each(['dest-caio', 'inexistente'])('404 tem a mesma resposta para %s', async (id) => {
+  const resposta = await postar().send({ titulo: 'Reunião', destinatarioId: id });
+  expect(resposta.status).toBe(404);
+  expect(resposta.body).toEqual({
+    erro: 'DESTINATARIO_NAO_ENCONTRADO', mensagem: 'Destinatário não encontrado.',
+  });
+  expect(banco.prepare('SELECT COUNT(*) FROM pedidos').pluck().get()).toBe(0);
+});
+
+test('500 em uma falha de escrita não confirma o pedido nem expõe detalhes do banco', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {}); // silencia o registro esperado do B01
+  banco.pragma('query_only = ON');
+  const resposta = await postar().send({ titulo: 'Reunião' });
+  expect(resposta.status).toBe(500);
+  expect(resposta.body).toEqual({
+    erro: 'FALHA_AO_SALVAR', mensagem: 'Não foi possível salvar o pedido. Tente novamente.',
+  });
+  expect(banco.prepare('SELECT COUNT(*) FROM pedidos').pluck().get()).toBe(0);
+});
+
+test('500 registra o erro no servidor com o método e a rota (B01)', async () => {
+  const registro = jest.spyOn(console, 'error').mockImplementation(() => {});
+  banco.pragma('query_only = ON');
+  await postar().send({ titulo: 'Reunião' });
+  expect(registro).toHaveBeenCalledWith('[POST /api/pedidos] Erro não tratado:', expect.objectContaining({ message: expect.any(String) }));
+});
+
+test('respostas 400, 401 e 404 não poluem o registro do servidor', async () => {
+  const registro = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await postar().send({ titulo: ' ' });
+  await request(app).post('/api/pedidos').send({ titulo: 'Reunião' });
+  await postar().send({ titulo: 'Reunião', destinatarioId: 'dest-caio' });
+  expect(registro).not.toHaveBeenCalled();
 });
