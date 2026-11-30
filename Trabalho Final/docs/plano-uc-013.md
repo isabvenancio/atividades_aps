@@ -228,6 +228,8 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 
 O status é o do Jira em 23/11/2026.
 
+Em 30/11/2026, a P11 possui componentes de página e rascunho salvo e recebeu a P10; ainda precisa da rota e da validação de ponta a ponta. O status no Jira não foi verificado.
+
 Em 30/11/2026, a implementação e os testes da P10 foram concluídos na branch da task; o status no Jira não foi verificado.
 
 **Diferenças em relação à seção 1:**
