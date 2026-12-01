@@ -228,6 +228,8 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 
 O status é o do Jira em 23/11/2026.
 
+Em 30/11/2026, os testes de integração e a documentação da P12 foram atualizados na branch da task; o status no Jira não foi verificado.
+
 Em 30/11/2026, a P11 recebeu a rota `/pedidos/novo`, e o fluxo de rascunho com apenas título foi verificado no navegador com o backend e banco em memória. O status no Jira não foi verificado.
 
 Em 30/11/2026, a implementação e os testes da P10 foram concluídos na branch da task; o status no Jira não foi verificado.
