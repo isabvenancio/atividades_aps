@@ -157,6 +157,10 @@ Dependência = "só faz merge depois de". Revisor = quem aprova o PR.
 - No `PedidoForm`, o erro vindo da API some quando o usuário corrige o campo, e trocar o modo do destinatário descarta os erros sobre o destinatário. Sem destinatários cadastrados, o modo "Escolher cadastrado" sugere "Informar direto".
 - **Pronto quando:** os erros do servidor e os da validação local se comportam do mesmo jeito, com testes, inclusive para um subcampo (`destinatario.tipo`).
 
+**B03 — Tela de rascunho salvo sem caminho para voltar ou criar outro pedido (bug)** · Isabella · `isabella/B03-acoes-rascunho-salvo` · CSC-38 · encontrado na revisão final (02/12)
+- O `RascunhoSalvo` recebe `onNovoPedido` e `onVoltar`; a `CriarPedidoPage` liga os botões **Criar outro pedido** (`limpar` do hook) e **Voltar ao início** (`navigate('/')`).
+- **Pronto quando:** depois de salvar, os dois botões funcionam na tela, com testes, e `npm test`, `npm run lint` e `npm run build` passam no front.
+
 ### Fechamento
 
 **P13 — Documentação, evidências e PR final** · Isabella · `isabella/P13-documentacao-final` · CSC-5 · depende de todas · revisor: Matheus
@@ -194,6 +198,7 @@ Epic     CSC-2  UC-013 Criar pedido de desculpa
 ├── Task   CSC-34 D02 Layout base e página inicial do front
 ├── Bug    CSC-35 B01 Resposta 500 não registra o erro no servidor
 ├── Bug    CSC-36 B02 Erro do servidor continua no campo depois de corrigido
+├── Bug    CSC-38 B03 Tela de rascunho salvo sem caminho para voltar ou criar outro pedido
 └── Task   CSC-5  P13 Documentação, evidências e PR final
 Task       CSC-3  T00 Estruturar o repositório (pré-requisito)
 ```
@@ -224,7 +229,8 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 | D02 | Isabella | `isabella/D02-layout-base` | CSC-34 | Gabriela | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | Feito |
 | B01 | Isabella | `isabella/B01-log-erro-500` | CSC-35 | Carolina | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | Feito |
 | B02 | Isabella | `isabella/B02-erros-servidor-formulario` | CSC-36 | Matheus | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | Feito |
-| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) | Feito |
+| B03 | Isabella | `isabella/B03-acoes-rascunho-salvo` | CSC-38 | — | PR da revisão final | Feito |
+| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | Feito |
 
 O status é o do Jira em 02/12/2026. A P10, a P11 e a P12 foram entregues em 30/11/2026 e passaram para Feito, com link do PR e evidências, depois da verificação do fluxo completo pela tela.
 

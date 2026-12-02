@@ -1,6 +1,6 @@
 # Frontend — React (Vite)
 
-Interface do VazaApp. Cada funcionalidade fica em `src/features/<nome>/` com `components/`, `api/` e `pages/`.
+Interface do VazaApp. Cada funcionalidade fica em `src/features/<nome>/` com `components/` e `pages/`; o cliente da API, os hooks e o layout ficam em `src/compartilhado/`.
 
 ## Como rodar
 
@@ -20,15 +20,17 @@ npm run build    # build de produção em dist/
 ```
 frontend/src/
 ├── main.jsx
-├── App.jsx               # Layout + página atual
+├── App.jsx               # Layout e rotas (/ e /pedidos/novo)
 ├── setupTests.js
 ├── estilos/
 │   └── tema.css          # cores, tipografia e estilos base (variáveis CSS)
 ├── compartilhado/
+│   ├── api/              # pedidoApi: chamadas à API (P10)
+│   ├── hooks/            # useCriarPedido (P10)
 │   └── layout/           # cabeçalho, conteúdo principal e rodapé
 └── features/
     ├── inicio/           # página inicial (D02)
-    └── criar-pedido/     # UC-013 (P07 a P11)
+    └── criar-pedido/     # UC-013 (P07 a P11 e B03)
 ```
 
 As cores e medidas ficam em variáveis no `tema.css` (por exemplo, `var(--cor-primaria)` e `var(--raio)`). Use essas variáveis nos componentes novos em vez de valores fixos.
@@ -47,7 +49,7 @@ UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), se
 
 [`CriarPedidoPage`](src/features/criar-pedido/pages/CriarPedidoPage.jsx) carrega categorias e destinatários e usa o cliente e o hook da P10; [`RascunhoSalvo`](src/features/criar-pedido/components/RascunhoSalvo.jsx) apresenta os dados que faltam para gerar uma sugestão.
 
-Na página inicial, selecione **Criar pedido de desculpa** para acessar `/pedidos/novo`. Com o backend em execução e os dados de desenvolvimento carregados, informe um título e selecione **Salvar rascunho**. A tela de confirmação exibe os dados que ainda faltam para gerar uma sugestão. **Cancelar** descarta o formulário e retorna ao início.
+Na página inicial, selecione **Criar pedido de desculpa** para acessar `/pedidos/novo`. Com o backend em execução e os dados de desenvolvimento carregados, informe um título e selecione **Salvar rascunho**. A tela de confirmação exibe os dados que ainda faltam para gerar uma sugestão e oferece **Criar outro pedido** e **Voltar ao início** (B03). **Cancelar** descarta o formulário e retorna ao início.
 
 Em 30/11/2026, o fluxo com apenas título foi verificado no navegador com o backend e um banco em memória.
 

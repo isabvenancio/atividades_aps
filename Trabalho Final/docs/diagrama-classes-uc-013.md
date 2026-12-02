@@ -274,6 +274,8 @@ classDiagram
     class RascunhoSalvo {
         <<componente · Apresentação>>
         +dadosFaltantesParaGerar : List~String~
+        +onNovoPedido : Function
+        +onVoltar : Function
     }
 
     class useCriarPedido {
@@ -448,7 +450,7 @@ A composição `Pedido ◆— FotografiaDestinatario` vira colunas da própria t
 | Classe | Camada | Responsabilidade | Depende de | RN, RF e UC |
 |---|---|---|---|---|
 | `CriarPedidoPage` | Apresentação | Abrir a tela, carregar categorias e destinatários e mostrar o rascunho salvo com os dados que faltam (passo 6) | `PedidoForm`, `RascunhoSalvo`, `useCriarPedido`, `pedidoApi` | RF-013, UC-013 |
-| `RascunhoSalvo` | Apresentação | Confirmar o rascunho e listar os dados que faltam para gerar | — | RN-008 |
+| `RascunhoSalvo` | Apresentação | Confirmar o rascunho, listar os dados que faltam para gerar e oferecer criar outro pedido ou voltar ao início | — | RN-008 |
 | `useCriarPedido` | Apresentação | Guardar o estado da requisição e converter 400, 401, 404, 500 e falha de rede em mensagens | `pedidoApi` | RNF-003, E1, E2 |
 | `pedidoApi` | Apresentação | Chamar `POST /api/pedidos` e os dois `GET` com o cabeçalho da sessão | API REST (HTTP) | RF-013 |
 | `PedidoForm` | Apresentação | Montar o formulário, validar antes de enviar (título vazio não envia, A5), entregar os dados pelo `onSubmit` e limpar tudo ao cancelar (A6) | `SeletorDestinatario`, `CampoPedido`, `rascunho` | RN-008, RNF-003 |

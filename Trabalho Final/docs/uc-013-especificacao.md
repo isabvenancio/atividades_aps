@@ -206,6 +206,8 @@ Dependências: `controller → service → domain` e `service → repository`. O
 
 ![Diagrama de sequência do UC-013](diagramas/uc-013-sequencia.svg)
 
+O diagrama de sequência de projeto, com as classes implementadas, está na [apresentação](../APRESENTACAO.md), seção 2.1.
+
 Cópia de `Atividades/Atividade 4/Diagramas Sequencias/UC-013.svg`. A explicação das interações está na [apresentação](../APRESENTACAO.md), seção 2.1.
 
 ## 8. Diagrama de classes
