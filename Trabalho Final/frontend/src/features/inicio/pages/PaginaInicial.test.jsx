@@ -1,23 +1,28 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import PaginaInicial from './PaginaInicial.jsx';
 
-test('apresenta os três passos do pedido na ordem do UC-013', () => {
+function abrirInicio() {
   render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><PaginaInicial /></MemoryRouter>);
+}
 
-  const secao = screen.getByRole('region', { name: 'Como funciona o pedido' });
-  const passos = within(secao).getAllByRole('listitem');
-  expect(passos.map((passo) => within(passo).getByRole('heading', { level: 3 }).textContent)).toEqual([
-    'Dê um título',
-    'Conte o que aconteceu',
-    'Diga para quem é',
+test('oferece três situações e permite começar com um formulário vazio', () => {
+  abrirInicio();
+  const situacoes = screen.getByRole('region', { name: 'Qual é a situação?' });
+  const atalhos = within(situacoes).getAllByRole('link');
+  expect(atalhos.map((link) => link.getAttribute('href'))).toEqual([
+    '/pedidos/novo?cenario=trabalho', '/pedidos/novo?cenario=aula', '/pedidos/novo?cenario=convite',
   ]);
-  expect(secao).toHaveTextContent('Só o título é obrigatório');
+  expect(screen.getByRole('link', { name: 'Criar uma desculpa' })).toHaveAttribute('href', '/pedidos/novo');
 });
 
-test('mostra o andamento da entrega', () => {
-  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><PaginaInicial /></MemoryRouter>);
-
-  const itens = within(screen.getByRole('region', { name: 'Andamento desta entrega' })).getAllByRole('listitem');
-  expect(itens.filter((item) => item.textContent.startsWith('Pronto'))).toHaveLength(4);
+test('abre as instruções de salvamento sob demanda', async () => {
+  const usuario = userEvent.setup();
+  abrirInicio();
+  const sumario = screen.getByText('Como funciona?');
+  expect(sumario.closest('details')).not.toHaveAttribute('open');
+  await usuario.click(sumario);
+  expect(sumario.closest('details')).toHaveAttribute('open');
+  expect(screen.getByText(/Para salvar, basta dar um título/)).toBeVisible();
 });

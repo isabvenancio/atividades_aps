@@ -10,7 +10,12 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PaginaInicial />} />
           <Route path="/pedidos/novo" element={<CriarPedidoPage />} />
-          <Route path="*" element={<p>Página não encontrada. <Link to="/">Voltar ao início</Link></p>} />
+          <Route path="*" element={
+            <section className="layout__pagina-ausente">
+              <h1>Página não encontrada</h1>
+              <Link to="/">Voltar ao início</Link>
+            </section>
+          } />
         </Routes>
       </Layout>
     </BrowserRouter>

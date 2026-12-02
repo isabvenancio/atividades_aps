@@ -2,6 +2,21 @@
 
 Interface do VazaApp. Cada funcionalidade fica em `src/features/<nome>/` com `components/` e `pages/`; o cliente da API, os hooks e o layout ficam em `src/compartilhado/`.
 
+## Identidade visual
+
+O VazaApp cria mensagens para faltar ao trabalho, à aula ou recusar um convite. A andorinha que leva uma carta representa a ideia de dar o fora. A abertura usa a gravura como um selo postal e a confirmação mostra o envelope aberto. A assinatura curta do app e o ícone da aba usam o mesmo pássaro. [Marca](public/marca.svg) · [Ilustrações](src/assets/)
+
+| Elemento | Aplicação |
+| --- | --- |
+| Verde-petróleo `#163F3B` | Capa, marca e ação principal sobre papel |
+| Marfim `#FAF6ED` | Páginas e fundo de leitura |
+| Vermelho-lacre `#AB3827` | Ícones de situação e detalhes da correspondência |
+| Amarelo `#FFD179` | Ação principal sobre o fundo escuro |
+| Bricolage Grotesque | Marca e títulos |
+| Source Sans 3 | Instruções, navegação e formulário |
+
+As duas fontes são servidas localmente junto de suas licenças. A capa tem uma entrada curta do selo e a confirmação usa um movimento de carimbo. A preferência de movimento reduzido exibe as composições estáticas. [Cores e fontes no código](src/estilos/tema.css)
+
 ## Como rodar
 
 Requer Node 20 ou superior. Para chamar a API, suba também o [backend](../backend/README.md). A partir da raiz do repositório:
@@ -51,9 +66,13 @@ UC-013: [`../docs/uc-013-especificacao.md`](../docs/uc-013-especificacao.md), se
 
 [`CriarPedidoPage`](src/features/criar-pedido/pages/CriarPedidoPage.jsx) carrega categorias e destinatários e usa o cliente e o hook da P10; [`RascunhoSalvo`](src/features/criar-pedido/components/RascunhoSalvo.jsx) apresenta os dados que faltam para gerar uma sugestão.
 
-Na página inicial, selecione **Criar pedido de desculpa** para acessar `/pedidos/novo`. Com o backend em execução e os dados de desenvolvimento carregados, informe um título e selecione **Salvar rascunho**. A tela de confirmação exibe os dados que ainda faltam para gerar uma sugestão e oferece **Criar outro pedido** e **Voltar ao início** (B03). **Cancelar** descarta o formulário e retorna ao início.
+Na página inicial, **Criar uma desculpa** abre o formulário. Os atalhos **Trabalho**, **Aula** e **Convites** oferecem exemplos editáveis. Para gerar, descreva a situação, indique quem vai receber a mensagem e clique em **Gerar desculpa**. O título e a categoria recebem valores automáticos quando ficam em branco. A página de resultado exibe a sugestão da API e oferece **Copiar texto**.
 
-Em 30/11/2026, o fluxo com apenas título foi verificado no navegador com o backend e um banco em memória.
+**Salvar rascunho** registra o pedido com apenas o título. Na confirmação, um rascunho completo também oferece **Gerar desculpa**. **Criar outra desculpa** abre um formulário vazio e **Voltar ao início** retorna à capa.
+
+Em **Mensagem de voz**, o usuário confere um recado de chefia, parente ou mecânico que justifica a situação. A prévia do roteiro é local. O botão **Gerar áudio** solicita ao servidor uma gravação pelo ElevenLabs e **Ouvir áudio** abre os controles de reprodução.
+
+**Imagem da situação** apresenta a cena correspondente ao mesmo recado. Ao clicar em **Gerar imagem**, o usuário solicita uma ilustração com Z Image e a vê logo abaixo do texto. A imagem pode ser gerada mesmo que o áudio ainda não tenha sido solicitado.
 
 ## P10 — Cliente da API e hook de criação
 

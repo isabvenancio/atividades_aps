@@ -1,12 +1,20 @@
-# VazaApp — Trabalho final: UC-013 Criar pedido de desculpa
+# VazaApp | Trabalho final
 
 Implementação do caso de uso **UC-013 — Criar pedido de desculpa** (RF-013; RN-003, RN-007 e RN-008), do trabalho final de Análise e Projeto de Software (UEM, Prof. Dr. João Choma).
 
-O usuário salva um **rascunho** de pedido de desculpa só com o título e acrescenta, quando tiver, a situação, a categoria, o contexto e o destinatário. O destinatário pode ser escolhido entre os cadastrados ou informado na hora. O pedido guarda uma cópia (fotografia) dos dados do destinatário, e a resposta informa o que ainda falta para gerar uma sugestão.
+O VazaApp gera uma desculpa em texto a partir da situação e de quem vai recebê-la. Informe o motivo no campo de contexto se quiser que a mensagem o considere. Escolha um destinatário cadastrado ou informe nome, tipo de relação e proximidade. Clique em **Gerar desculpa** para ler e copiar o resultado. O gerador usa regras locais de composição e guarda a sugestão no SQLite.
+
+Na tela de resultado, **Mensagem de voz** mostra o que outra pessoa diria a você para justificar a situação. Por exemplo, o mecânico pode avisar que o carro vai ficar na oficina. O app sugere quem vai falar, e você pode escolher **chefia**, **parente** ou **mecânico**. Confira o roteiro e clique em **Gerar áudio** para enviá-lo ao ElevenLabs. **Ouvir áudio** reproduz o MP3. O servidor guarda cada gravação localmente para ouvi-la novamente sem gastar créditos.
+
+No Windows, abra o PowerShell na pasta `backend` e execute `.\configurar-audio.ps1` para inserir uma chave do ElevenLabs com permissão de **Text to Speech**. A [configuração do backend](backend/README.md) também funciona por variável de ambiente.
+
+**Imagem da situação** mostra a cena sugerida para o mesmo recado. Ao escolher o mecânico, por exemplo, a imagem pode mostrar um carro com o capô aberto na oficina. Clique em **Gerar imagem** para usar o modelo Z Image do Higgsfield. A imagem aparece na própria tela e fica salva no SQLite. A prévia da cena é gratuita e funciona mesmo antes de conectar a conta. Para conectar, execute `npx higgsfield auth login` na pasta `backend` após instalar as dependências.
+
+Para registrar apenas um rascunho, use **Salvar rascunho**. Basta informar um título. Quando o rascunho já tem os dados necessários, também é possível gerar o texto pela tela de confirmação.
 
 ## Como rodar
 
-Requer **Node 20 ou superior**. Use dois terminais, a partir da raiz do repositório.
+Requer **Node 20.12 ou superior**. Use dois terminais, a partir da raiz do repositório.
 
 **Back-end (API REST + SQLite), terminal 1:**
 
@@ -29,7 +37,7 @@ npm run dev
 
 Abra http://localhost:5173. As chamadas `/api` vão para a porta 3000. Copie só os comandos: no `cmd` do Windows, um comentário com `#` na mesma linha vai junto como argumento, e o Vite mostra uma página em branco.
 
-O `npm run seed` cria duas categorias ativas (Trabalho e Família) e uma arquivada. A conta `conta-dev` tem a destinatária Rita, e a conta `conta-outra` tem o Caio. Enquanto o login (UC-002) não existe, a sessão é provisória: o cabeçalho `Authorization: Bearer dev:<conta>` identifica a conta, só fora de produção.
+O `npm run seed` disponibiliza as categorias Trabalho, Família, Aula, Convites e Outros. A conta `conta-dev` tem a destinatária Rita, e a conta `conta-outra` tem o Caio. A sessão provisória de desenvolvimento identifica a conta pelo cabeçalho `Authorization: Bearer dev:<conta>`.
 
 **Exemplo de chamada (PowerShell):**
 

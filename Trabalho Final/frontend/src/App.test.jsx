@@ -16,7 +16,7 @@ describe('App', () => {
 
     expect(within(screen.getByRole('banner')).getByText('VazaApp')).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Peça desculpas do jeito certo.',
+      'Precisa de uma saída?',
     );
   });
 
@@ -56,7 +56,7 @@ describe('App', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<App />);
 
-    await user.click(screen.getByRole('link', { name: 'Criar pedido de desculpa' }));
+    await user.click(screen.getByRole('link', { name: 'Criar uma desculpa' }));
     expect(window.location.pathname).toBe('/pedidos/novo');
     await user.type(await screen.findByRole('textbox', { name: 'Título' }), 'Atraso');
     await user.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
@@ -82,7 +82,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(window.location.pathname).toBe('/');
-    expect(screen.getByRole('heading', { name: 'Peça desculpas do jeito certo.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Precisa de uma saída?' })).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => url === '/api/pedidos')).toBe(false);
   });
 

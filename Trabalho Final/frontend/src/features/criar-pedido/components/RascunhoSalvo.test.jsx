@@ -20,7 +20,7 @@ describe('RascunhoSalvo', () => {
   test('mostra mensagem quando nada falta', () => {
     render(<RascunhoSalvo dadosFaltantesParaGerar={[]} />);
     expect(screen.getByText(/Todos os dados foram preenchidos/)).toBeInTheDocument();
-    expect(screen.getByText(/geração de sugestões ainda não está disponível/)).toBeInTheDocument();
+    expect(screen.getByText(/Sua desculpa já pode ser gerada/)).toBeInTheDocument();
   });
 
   test('mostra instruções para adicionar dados faltantes', () => {
@@ -45,7 +45,7 @@ describe('RascunhoSalvo', () => {
     const onVoltar = vi.fn();
     render(<RascunhoSalvo dadosFaltantesParaGerar={['situacao']} onNovoPedido={onNovoPedido} onVoltar={onVoltar} />);
 
-    await user.click(screen.getByRole('button', { name: 'Criar outro pedido' }));
+    await user.click(screen.getByRole('button', { name: 'Criar outra desculpa' }));
     await user.click(screen.getByRole('button', { name: 'Voltar ao início' }));
 
     expect(onNovoPedido).toHaveBeenCalledTimes(1);
