@@ -37,7 +37,7 @@ A documentação do projeto está organizada nos seguintes arquivos:
 
 O caso de uso implementado fica em [`Trabalho Final/`](Trabalho%20Final/), com back-end (Node.js, Express e SQLite) e front-end (React com Vite).
 
-- [Apresentação da entrega](Trabalho%20Final/APRESENTACAO.md)
+- [Apresentação da entrega](Trabalho%20Final/docs/APRESENTACAO.md)
 - [Visão geral e como rodar](Trabalho%20Final/README.md)
 - [Especificação e contrato da API](Trabalho%20Final/docs/uc-013-especificacao.md)
 - [Diagrama de classes](Trabalho%20Final/docs/diagrama-classes-uc-013.md)

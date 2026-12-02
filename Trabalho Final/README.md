@@ -52,7 +52,7 @@ O CI do GitHub (`.github/workflows`) roda o lint e os testes do back e do front 
 Trabalho Final/
 ├── backend/     # Node.js, Express, SQLite (better-sqlite3), Jest + Supertest
 ├── frontend/    # React com Vite, Vitest + Testing Library
-├── docs/        # especificação, plano, diagrama de classes e rastreabilidade
+├── docs/        # apresentação, especificação, diagramas, plano, rastreabilidade e análise (RN, RF/RNF, casos de uso)
 └── scripts/     # criação das branches das tasks
 ```
 
@@ -62,13 +62,13 @@ Detalhes de cada parte: [backend/README.md](backend/README.md) e [frontend/READM
 
 | Documento | Conteúdo |
 |---|---|
-| [**Apresentação**](APRESENTACAO.md) | Os seis itens pedidos para a entrega: caso de uso e requisitos, diagramas, demonstração, integração entre as camadas, Jira e GitHub |
+| [**Apresentação**](docs/APRESENTACAO.md) | Os seis itens pedidos para a entrega: caso de uso e requisitos, diagramas, demonstração, integração entre as camadas, Jira e GitHub |
 | [Especificação](docs/uc-013-especificacao.md) | Fluxos do UC, critérios de aceite, decisões adotadas, contrato da API e arquitetura |
 | [Diagrama de classes](docs/diagrama-classes-uc-013.md) | Domínio, projeto em camadas, banco de dados e rastreabilidade até os diretórios |
 | [Rastreabilidade](docs/rastreabilidade-uc-013.md) | Casos de teste ↔ testes automatizados ↔ tasks ↔ PRs |
 | [Plano de trabalho](docs/plano-uc-013.md) | Branches, regras de commit e PR, tasks, sprints, Jira e painel de acompanhamento |
 | [Diagrama de sequência](docs/diagramas/uc-013-sequencia.svg) | Comportamento do UC-013 |
-| [Casos de uso](../Atividades/Atividade%2026%20de%20Agosto/casos_de_uso_corrigido.pdf), [regras de negócio](../Atividades/Atividade%202/regras_de_negocio.pdf) e [requisitos](../Atividades/Atividade%202/requisitos.pdf) | Documentos de análise de origem |
+| [Casos de uso](docs/analise/casos_de_uso.pdf), [diagrama de casos de uso](docs/diagramas/casos-de-uso.svg), [regras de negócio](docs/analise/regras_de_negocio.pdf) e [requisitos](docs/analise/requisitos.pdf) | Documentos de análise de origem (cópias das entregas em `Atividades/`) |
 
 O acompanhamento das tasks é feito no Jira (projeto CSC, épico CSC-2), e cada task tem uma branch e um PR no GitHub.
 
