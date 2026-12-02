@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './PaginaInicial.css';
 
 const passos = [
@@ -19,7 +20,7 @@ const andamento = [
   { item: 'Salvar o rascunho do pedido, com validação e dados protegidos por conta', pronto: true },
   { item: 'Listas de categorias e de destinatários da conta', pronto: true },
   { item: 'Formulário com validação e navegação por teclado', pronto: true },
-  { item: 'Tela de criação ligada ao servidor', pronto: false },
+  { item: 'Tela de criação ligada ao servidor', pronto: true },
 ];
 
 export default function PaginaInicial() {
@@ -32,6 +33,7 @@ export default function PaginaInicial() {
           O VazaApp ajuda a montar pedidos de desculpa personalizados, levando em conta a situação,
           a pessoa e a proximidade entre vocês.
         </p>
+        <Link className="inicio__acao" to="/pedidos/novo">Criar pedido de desculpa</Link>
       </section>
 
       <section className="inicio__secao" aria-labelledby="inicio-como-funciona">

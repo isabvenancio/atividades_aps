@@ -24,6 +24,15 @@
   opacity: 0.95;
 }
 
+.inicio__acao {
+  justify-self: start;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: #ffffff;
+  color: var(--cor-primaria-escura);
+  font-weight: 700;
+}
+
 .inicio__selo {
   justify-self: start;
   padding: 0.25rem 0.75rem;

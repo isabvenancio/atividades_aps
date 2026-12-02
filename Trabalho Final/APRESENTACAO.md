@@ -1,0 +1,303 @@
+# Apresentação do trabalho final — UC-013 Criar pedido de desculpa
+
+**VazaApp** · Análise e Projeto de Software · UEM · Prof. Dr. João Choma
+Isabella Barela Venancio · Carolina Yumi Toyota · Matheus Lara Campos · Gabriela Borborema Paes Barreto
+
+Este documento segue os seis itens pedidos para a apresentação. Todos os artefatos citados estão nesta pasta (`Trabalho Final/`).
+
+> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 56 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas; falta só o PR final da branch de feature para a `main`.
+
+---
+
+## 1. Caso de uso e requisitos
+
+### 1.1 Identificação
+
+**UC-013 — Criar pedido de desculpa.** Não é login nem geração de relatório.
+
+### 1.2 Definição
+
+| Item | Conteúdo |
+|---|---|
+| **Objetivo** | Salvar um rascunho de pedido de desculpa, com situação e destinatário quando disponíveis |
+| **Ator principal** | Usuário (não há atores secundários) |
+| **Gatilho** | O usuário pede para iniciar um novo pedido de desculpa |
+| **Pré-condições** | Sessão válida de Usuário. Não exige pedido anterior nem destinatário cadastrado |
+| **Entradas** | Título obrigatório; situação, categoria, contexto e destinatário opcionais. O destinatário pode ser escolhido da coleção própria ou informado na hora (nome, tipo e proximidade) |
+
+**Fluxo principal**
+
+1. O usuário solicita criar um pedido de desculpa.
+2. O sistema informa que o título é obrigatório e mostra os dados opcionais.
+3. O usuário informa o título, acrescenta os dados disponíveis e confirma.
+4. O sistema valida o título e os dados; se há destinatário, verifica nome, tipo e proximidade e, se vier de cadastro, a titularidade.
+5. O sistema registra o pedido como rascunho do usuário, com uma fotografia (cópia) dos dados, inclusive do destinatário.
+6. O sistema confirma o rascunho e informa quais dados ainda faltam para gerar uma sugestão.
+
+**Fluxos alternativos e exceções**
+
+| Id | Quando | O que acontece |
+|---|---|---|
+| A1 | Só título (passo 3) | Salva o rascunho; a geração não é oferecida enquanto faltar dado |
+| A2 | Destinatário cadastrado (passo 3) | Copia nome, tipo e proximidade para o pedido; não cria cadastro novo |
+| A3 | Destinatário direto (passo 3) | Usa os dados no pedido; não cria registro na coleção de destinatários |
+| A4 | Contexto do perfil (passo 3) | **Fora do escopo desta entrega** (o perfil é do UC-007/008); o contexto é texto livre |
+| A5 | Título vazio ou dado inválido (passo 4) | Informa o problema, mantém os dados e volta ao passo 3 |
+| A6 | Cancelar (passo 3) | Encerra sem criar pedido |
+| E1 | Sessão inválida ou destinatário de outra conta | Recusa sem criar pedido e sem revelar dados de outra conta |
+| E2 | Falha ao salvar (passo 5) | Informa que não concluiu e não confirma o pedido |
+
+**Pós-condições**
+
+- **Sucesso:** pedido próprio registrado como rascunho, com título e fotografia dos dados disponíveis; nenhuma sugestão é gerada.
+- **Falha ou cancelamento:** nenhum pedido novo é confirmado.
+
+Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](docs/uc-013-especificacao.md).
+
+### 1.3 Regras de negócio e como foram implementadas
+
+| Regra | Enunciado | Como foi implementada | Como verificar |
+|---|---|---|---|
+| **RN-003** Propriedade dos dados pessoais | Nenhum usuário consulta ou altera dados de outro; registro de outra conta é recusado sem revelar o conteúdo | A conta vem da sessão (`autenticar` preenche `req.contaId`), e não do corpo. O destinatário cadastrado é buscado só na conta: `buscarDaConta(contaId, id)` com `WHERE conta_id = ? AND id = ?`. Inexistente e de outra conta dão o mesmo 404 | `rotaPedidos.test.js` ("404 tem a mesma resposta…"), `rotasApoio.test.js`, `repositorios.test.js`, CT-013.5 |
+| **RN-007** Dados válidos do destinatário | Nome, tipo (familiar, amigo, colega, superior, outro) e proximidade (baixa, média, alta) | `PedidoPolicy.validar` recusa nome vazio e tipo ou proximidade fora da lista. No front, `validarRascunho` e o `SeletorDestinatario` só oferecem valores válidos | `PedidoPolicy.test.js`, `PedidoForm.fluxos.test.jsx` |
+| **RN-008** Dados e estado do pedido | Rascunho exige só título; para gerar, exige situação, categoria ativa e destinatário válido | `Pedido.novoRascunho` define o estado `rascunho`; `dadosFaltantesParaGerar` lista o que falta; categoria informada precisa estar ativa (`buscarAtivaPorId`) | `Pedido.test.js`, `PedidoService.test.js` (CT-013.1) |
+
+### 1.4 Requisitos funcionais e não funcionais
+
+**RF-013 — Criar pedido de desculpa:** "O sistema deve permitir salvar um rascunho com situação e destinatário quando disponíveis." **Atendido** de ponta a ponta: a tela "Criar pedido de desculpa" envia o pedido à API, que grava o rascunho no banco e devolve os dados que faltam (verificado no navegador em 02/12/2026).
+
+| Critério de aceite | Situação | Verificação |
+|---|---|---|
+| CA-013.1 — título basta para salvar, sem liberar geração incompleta | Atendido | CT-013.1: `PedidoService.test.js`, `rotaPedidos.test.js`, `PedidoForm.fluxos.test.jsx` |
+| CA-013.2 — destinatário direto não cria cadastro reutilizável | Atendido | CT-013.2: `PedidoService.test.js` e conferência no banco (a tabela `destinatarios` continua com 2 registros) |
+| CA-013.3 — a escolha do destinatário guarda a fotografia do momento | Atendido | CT-013.3: `PedidoService.test.js`, `repositorios.test.js` |
+
+| Requisito não funcional | Situação | Como verificar |
+|---|---|---|
+| **RNF-001** Segurança: sessão, papel e propriedade verificados no servidor | **Parcial.** Sessão e propriedade são verificadas no servidor. Senha, hash e TLS são do login (UC-002), fora do escopo; a sessão é provisória e só vale fora de produção | `autenticar.test.js`, CT-013.4 e CT-013.5 |
+| **RNF-002** Privacidade: consultas isolam os dados do usuário | **Atendido** | `rotasApoio.test.js` (duas contas recebem listas diferentes) |
+| **RNF-003** Usabilidade: mensagens em português, rótulos claros, navegação por teclado | **Atendido** no formulário e no layout | `PedidoForm.test.jsx` (percorre os campos com Tab), `App.test.jsx` (link "Pular para o conteúdo") |
+| **RNF-006** Integridade: sem estados parciais | **Atendido** para este caso: o pedido é gravado num único `INSERT`; falha não deixa registro; categoria tem chave estrangeira | `rotaPedidos.test.js` ("500 em uma falha de escrita não confirma o pedido…") |
+| **RNF-007** Observabilidade: falhas registradas sem dados pessoais | **Parcial.** Toda resposta 500 registra o erro com método e rota (B01); falta o identificador de correlação | `rotaPedidos.test.js` e `rotasApoio.test.js` (testes B01) |
+| **RNF-008** Manutenibilidade: separar interface, aplicação, domínio e persistência | **Atendido.** Camadas `controller → service → domain ← repository` | [diagrama de classes](docs/diagrama-classes-uc-013.md), seção 4 |
+| **RNF-005** Compatibilidade: navegadores de desktop e celular | **Parcial.** A página inicial foi conferida no computador e no celular (375 px); a tela de criação foi conferida no computador. Não houve teste em vários navegadores | Verificação manual (D02 e P11) |
+| **RNF-004** Desempenho | **Não verificado** nesta entrega | — |
+
+Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔ PR): [docs/rastreabilidade-uc-013.md](docs/rastreabilidade-uc-013.md).
+
+---
+
+## 2. Diagramas e implementação
+
+### 2.1 Diagrama de sequência
+
+![Diagrama de sequência do UC-013](docs/diagramas/uc-013-sequencia.svg)
+
+**Participantes:** Usuário, Interface, Serviço de pedidos, Pedido em rascunho e Persistência.
+
+**Interações consideradas:**
+
+1. **P1 — Solicitar novo pedido:** a Interface chama `prepararRascunho(sessao)`; o Serviço autoriza a sessão e identifica o dono. Sem sessão válida, a criação é recusada (`break`, E1).
+2. **P2 — Título obrigatório e dados opcionais:** a Interface mostra os campos. Se o usuário cancela, nenhum pedido é criado (A6).
+3. **P3/P4 — Confirmar e validar:** a Interface envia `criarPedido(sessao, dados, escolhas)`; o Serviço revalida a sessão, o título e os dados. Problemas voltam ao P3 sem gravação (`loop`, A5).
+4. **Destinatário (`alt`):** cadastrado → busca pelo id **e pelo dono**, copia nome, tipo e proximidade (A2, E1); informado direto → valida e usa no pedido (A3); ausente → segue sem destinatário (A1).
+5. **P5 — Compor a fotografia:** o Pedido em rascunho recebe os dados copiados, o estado `rascunho` e o dono, e calcula os campos que faltam para gerar.
+6. **Gravar:** a Persistência salva o pedido; uma falha encerra sem confirmar (E2).
+7. **P6 — Confirmação:** a Interface mostra o rascunho salvo e os dados que faltam.
+
+### 2.2 Diagrama de classes
+
+O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs/diagrama-classes-uc-013.md](docs/diagrama-classes-uc-013.md). Classes usadas no UC-013:
+
+| Classe | Camada | Responsabilidade | Relacionamentos | Onde está |
+|---|---|---|---|---|
+| `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
+| `RascunhoSalvo` | Apresentação | Confirma o rascunho e lista os dados que faltam para gerar (passo 6) | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
+| `useCriarPedido` | Apresentação (hook) | Estados `ocioso`, `carregando`, `sucesso` e `erro`; converte 400, 401, 404, 500 e falha de rede em mensagens | Usa `pedidoApi` | [useCriarPedido.js](frontend/src/compartilhado/hooks/useCriarPedido.js) |
+| `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão | Fala com o `PedidoController` por HTTP | [pedidoApi.js](frontend/src/compartilhado/api/pedidoApi.js) |
+| `PedidoForm` | Apresentação | Formulário: lê, valida e entrega os dados pelo `onSubmit`; cancelar limpa tudo | Compõe `SeletorDestinatario` e `CampoPedido`; usa `rascunho.js` | [PedidoForm.jsx](frontend/src/features/criar-pedido/components/PedidoForm.jsx) |
+| `SeletorDestinatario` | Apresentação | Modos nenhum, cadastrado e direto | Usa `CampoPedido` | [SeletorDestinatario.jsx](frontend/src/features/criar-pedido/components/SeletorDestinatario.jsx) |
+| `lerRascunho`, `validarRascunho` | Apresentação | Montam o corpo da requisição (`destinatarioId` **ou** `destinatario`) e validam no cliente | Usados pelo `PedidoForm` | [rascunho.js](frontend/src/features/criar-pedido/rascunho.js) |
+| `autenticar` | Apresentação (middleware) | Valida a sessão e preenche `req.contaId` | Protege as rotas do `PedidoController` | [autenticar.js](backend/src/compartilhado/auth/autenticar.js) |
+| `PedidoController` | Apresentação | Recebe a requisição HTTP e responde com o resultado | Delega ao `PedidoService`; lê os repositórios nas listas | [PedidoController.js](backend/src/pedidos/controller/PedidoController.js) |
+| `tratarErro` | Apresentação (middleware) | Converte erros do domínio nas respostas do contrato (400, 401, 404, 500) | Recebe os erros lançados pelo serviço | [tratarErro.js](backend/src/pedidos/controller/tratarErro.js) |
+| `PedidoService` | Aplicação | Coordena o caso de uso: valida, resolve categoria e destinatário, cria, grava | Usa `PedidoPolicy` e `Pedido`; depende das interfaces dos repositórios | [PedidoService.js](backend/src/pedidos/service/PedidoService.js) |
+| `PedidoPolicy` | Domínio | Valida e normaliza os dados (RN-007, RN-008) | Devolve a lista de `Problema` | [PedidoPolicy.js](backend/src/pedidos/domain/PedidoPolicy.js) |
+| `Pedido` | Domínio | Nasce como rascunho, guarda a fotografia e sabe o que falta para gerar | Compõe a fotografia do destinatário; referencia a categoria | [Pedido.js](backend/src/pedidos/domain/Pedido.js) |
+| Erros do domínio | Domínio | `DadosInvalidosError`, `SessaoInvalidaError`, `DestinatarioNaoEncontradoError`, `FalhaAoSalvarError` | Herdam de `Error` | [erros.js](backend/src/pedidos/domain/erros.js) |
+| `...RepositorySqlite` | Infraestrutura | Gravam e consultam no SQLite, sempre filtrando por conta | Realizam os contratos usados pelo serviço | [repositorios.js](backend/src/pedidos/repository/repositorios.js) |
+
+---
+
+## 3. Demonstração do funcionamento
+
+**Preparação (dois terminais, a partir da raiz do repositório):**
+
+```bash
+cd "Trabalho Final/backend"
+npm install
+npm run seed
+npm run dev
+```
+
+```bash
+cd "Trabalho Final/frontend"
+npm install
+npm run dev
+```
+
+Abrir `http://localhost:5173`.
+
+**Roteiro do fluxo principal pela interface:**
+
+1. Na página inicial, clicar em **Criar pedido de desculpa** (abre `/pedidos/novo`). A tela avisa que só o título é obrigatório e carrega as categorias e os destinatários da conta (passos 1 e 2).
+2. Informar o título "Atraso na reunião", escolher a categoria **Trabalho** e, em Destinatário, **Escolher cadastrado → Rita** (passo 3, A2).
+3. Clicar em **Salvar rascunho** (passos 4 e 5).
+4. A tela mostra **"Rascunho salvo"** e lista **Situação** como o dado que falta para gerar uma sugestão (passo 6).
+
+Verificado em 02/12/2026: o `POST /api/pedidos` respondeu 201, e o pedido foi gravado na conta `conta-dev`, em `rascunho`, com a fotografia de Rita (colega / média, origem `cadastrado`).
+
+**Variações para mostrar em seguida:** só o título (A1, a tela lista Situação, Categoria e Destinatário); **Informar direto** com nome, tipo e proximidade (A3); título vazio, que mostra "Informe um título para o pedido." sem enviar (A5); **Cancelar**, que volta ao início sem gravar (A6).
+
+**Para mostrar a resposta da API sem a tela** (PowerShell):
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/pedidos -Method Post -ContentType "application/json" -Headers @{ Authorization = "Bearer dev:conta-dev" } -Body '{"titulo":"Atraso na reuniao","categoriaId":"cat-trabalho","destinatarioId":"dest-rita"}'
+```
+
+A resposta traz o rascunho com `estado: "rascunho"`, a fotografia de Rita (`origem: "cadastrado"`) e `dadosFaltantesParaGerar: ["situacao"]`.
+
+---
+
+## 4. Integração entre as camadas
+
+Caminho dos dados, da ação do usuário até a resposta na tela:
+
+```text
+PedidoForm (salvar) → lerRascunho → onSubmit(dados)
+  → CriarPedidoPage.handleSubmit → useCriarPedido.criar
+  → pedidoApi.criarPedido: POST /api/pedidos  (Authorization: Bearer dev:<conta>)
+    → autenticar → express.json → PedidoController.criar
+      → PedidoService.criarRascunho → PedidoPolicy.validar/normalizar
+        → CategoriaRepository.buscarAtivaPorId / DestinatarioRepository.buscarDaConta
+        → Pedido.novoRascunho → PedidoRepository.inserir (tabela pedidos)
+      ← 201 RespostaPedido  (ou tratarErro: 400 / 401 / 404 / 500)
+  ← useCriarPedido guarda o pedido → CriarPedidoPage mostra RascunhoSalvo com os dados que faltam
+```
+
+### 4.1 Front-end
+
+- **Interface:** a tela [`CriarPedidoPage`](frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) (rota `/pedidos/novo`, definida em [App.jsx](frontend/src/App.jsx)) com o formulário de título, situação, categoria, contexto e destinatário ([PedidoForm.jsx](frontend/src/features/criar-pedido/components/PedidoForm.jsx)).
+- **Montagem dos dados:** `salvar`, no `PedidoForm`, lê os campos com [`lerRascunho`](frontend/src/features/criar-pedido/rascunho.js), valida com `validarRascunho` e chama `onSubmit(dados)` com o corpo no formato do contrato. A página repassa para o hook [`useCriarPedido`](frontend/src/compartilhado/hooks/useCriarPedido.js).
+- **Envio ao back-end:** [`pedidoApi.criarPedido`](frontend/src/compartilhado/api/pedidoApi.js) (linhas 13 a 30). Em desenvolvimento, o Vite encaminha `/api` para a porta 3000 ([vite.config.js](frontend/vite.config.js)).
+
+```js
+async criarPedido(dados) {
+  const resposta = await fetch('/api/pedidos', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: obterToken(), // sessão provisória: Bearer dev:conta-dev
+    },
+    body: JSON.stringify(dados),
+  });
+  if (!resposta.ok) {
+    const corpo = await resposta.json();
+    return { sucesso: false, status: resposta.status, erro: corpo };
+  }
+  const pedido = await resposta.json();
+  return { sucesso: true, status: resposta.status, pedido };
+}
+```
+
+- **Resposta na tela:** com sucesso, o hook guarda o `pedido`, e a página mostra [`RascunhoSalvo`](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) com `dadosFaltantesParaGerar`. Com 400, os `campos` voltam para o formulário, cada mensagem junto do seu campo; 401, 404, 500 e falha de rede viram mensagens em português.
+
+### 4.2 Back-end
+
+- **Endpoint:** [`app.js`, linha 29](backend/src/app.js) — `POST /api/pedidos`, protegido por `autenticar`.
+- **Recepção:** [`PedidoController.criar`](backend/src/pedidos/controller/PedidoController.js) chama o serviço com a conta da sessão e o corpo.
+- **Regras de negócio:** [`PedidoService.criarRascunho`](backend/src/pedidos/service/PedidoService.js) (linha 34) valida (RN-007, RN-008), exige categoria ativa, busca o destinatário só na conta (RN-003), cria o `Pedido` em rascunho com a fotografia e grava.
+- **Resposta:** `201` com o rascunho e `dadosFaltantesParaGerar`. Erros passam pelo [`tratarErro`](backend/src/pedidos/controller/tratarErro.js): 400 `DADOS_INVALIDOS` (com os campos), 401 `SESSAO_INVALIDA`, 404 `DESTINATARIO_NAO_ENCONTRADO`, 500 `FALHA_AO_SALVAR`.
+
+### 4.3 Banco de dados (SQLite)
+
+Tabelas criadas em [banco.js](backend/src/pedidos/repository/banco.js); dados de teste em [seed.js](backend/src/pedidos/repository/seed.js).
+
+| Tabela | Colunas | Observação |
+|---|---|---|
+| `pedidos` | `id`, `conta_id`, `titulo`, `estado`, `situacao`, `contexto`, `categoria_id` (FK), `categoria_nome`, `destinatario_nome`, `destinatario_tipo`, `destinatario_proximidade`, `destinatario_origem`, `criado_em` | A fotografia do destinatário fica nas colunas `destinatario_*` (CA-013.3) |
+| `categorias` | `id`, `nome`, `descricao`, `ativa` | Seed: Trabalho e Família ativas, Arquivada inativa |
+| `destinatarios` | `id`, `conta_id`, `nome`, `tipo`, `proximidade` | Seed: Rita (`conta-dev`) e Caio (`conta-outra`) |
+
+---
+
+## 5. Organização e divisão do trabalho no Jira
+
+Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: **Épico** CSC-2 (UC-013) → **Histórias** CSC-8 e CSC-9 → **Subtarefas** P01 a P12, mais **Tarefas** (T00, P13, D01, D02) e **Bugs** (B01, B02, CSC-37). Colunas: A fazer → Fazendo → Em análise → Feito. As sprints são marcadas pelas etiquetas `sprint-1` e `sprint-2`.
+
+| Integrante | Tarefas | Estado em 02/12 |
+|---|---|---|
+| **Isabella** | T00 estrutura (CSC-3), P01 domínio (CSC-21), P02 serviço (CSC-22), P03 testes do serviço (CSC-27), D01 diagrama de classes (CSC-33), D02 layout (CSC-34), B01 log do erro 500 (CSC-35), B02 erros no formulário (CSC-36) | Feito |
+| | P13 documentação e PR final (CSC-5) | Fazendo |
+| **Carolina** | P04 SQLite (CSC-28), P05 POST e sessão (CSC-23), P06 GETs de apoio (CSC-29), correção do diagrama de casos de uso (CSC-37) | Feito |
+| **Matheus** | P07 formulário (CSC-24), P08 validação e destinatário (CSC-25), P09 testes do front (CSC-30) | Feito |
+| **Gabriela** | P10 cliente da API (CSC-31), P11 página de criação (CSC-26), P12 testes de integração (CSC-32) | Feito |
+
+As histórias CSC-8 e CSC-9 estão em Feito. O épico CSC-2 e a P13 fecham com o PR final.
+
+**Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (80 no back-end e 56 no front-end), diagrama de classes, rastreabilidade e CI.
+
+**Pendente:** o PR final da branch de feature para a `main`. O GIF do fluxo, previsto na P13, foi substituído pela demonstração ao vivo.
+
+**Problemas encontrados:**
+
+- Alguns PRs foram integrados na `main` em vez da branch de feature (#5 a #9, #16, #18 a #20 e #23), por causa da base padrão do GitHub e do aviso "Compare & pull request". A branch de feature foi realinhada com a `main` sem reescrever o histórico; os detalhes estão no plano.
+- Vários PRs foram integrados sem revisão registrada no GitHub.
+- A revisão encontrou dois defeitos, registrados como Bug: a resposta 500 não deixava registro (B01) e o erro do servidor continuava no campo depois de corrigido (B02).
+- O primeiro diagrama de classes foi refeito após o retorno do professor (D01), e o diagrama de casos de uso foi corrigido (CSC-37).
+- A parte da Gabriela (P10 a P12) só foi entregue em 30/11, no fim da segunda sprint. Até lá, a demonstração pela tela dependia dela; a página inicial (D02) foi feita para a interface não ficar vazia.
+- O cliente da API e o hook ficaram em `frontend/src/compartilhado/`, e não em `features/criar-pedido/api` como o plano previa; o diagrama de classes registra o local real.
+
+---
+
+## 6. Versionamento e participação no GitHub
+
+**Repositórios:**
+
+- <https://github.com/isabvenancio/atividades_aps> — repositório do projeto e da implementação (este).
+- <https://github.com/Matheus-lc/vazaapp-aps> — repositório do Matheus com os diagramas de análise, citado nos PDFs de casos de uso.
+
+**Branches:** `main` recebe a entrega; `feature/uc-013-criar-pedido-desculpa` integra o UC-013; cada tarefa tem a sua branch `<integrante>/<código>-<descrição>`, e os commits seguem `tipo(escopo): descrição [código] [CSC-xx]`.
+
+| Tarefa | Jira | Branch | PR | Commits |
+|---|---|---|---|---|
+| T00 Estrutura do repositório | CSC-3 | `isabella/T00-estrutura-repositorio` | [#5](https://github.com/isabvenancio/atividades_aps/pull/5) | 4 |
+| P01 Domínio do pedido | CSC-21 | `isabella/P01-dominio-pedido` | [#6](https://github.com/isabvenancio/atividades_aps/pull/6) | 4 |
+| P02 Serviço `criarRascunho` | CSC-22 | `isabella/P02-servico-criar-rascunho` | [#7](https://github.com/isabvenancio/atividades_aps/pull/7) | 3 |
+| P03 Testes do serviço | CSC-27 | `isabella/P03-testes-servico` | [#8](https://github.com/isabvenancio/atividades_aps/pull/8) | 3 |
+| P04 Repositórios SQLite | CSC-28 | `carolina/P04-repositorios-sqlite` | [#10](https://github.com/isabvenancio/atividades_aps/pull/10) | 3 |
+| P05 `POST /api/pedidos` e sessão | CSC-23 | `carolina/P05-endpoint-pedidos` | [#11](https://github.com/isabvenancio/atividades_aps/pull/11) | 2 |
+| P06 Endpoints de apoio | CSC-29 | `carolina/P06-endpoints-apoio` | [#12](https://github.com/isabvenancio/atividades_aps/pull/12) | 2 |
+| P07 `PedidoForm` | CSC-24 | `matheus/P07-formulario-pedido` | [#13](https://github.com/isabvenancio/atividades_aps/pull/13) | 2 |
+| P08 Validação e destinatário | CSC-25 | `matheus/P08-validacao-destinatario-cancelar` | [#14](https://github.com/isabvenancio/atividades_aps/pull/14) | 2 |
+| P09 Testes do formulário | CSC-30 | `matheus/P09-testes-formulario` | [#15](https://github.com/isabvenancio/atividades_aps/pull/15) | 2 |
+| D01 Diagrama de classes | CSC-33 | direto na branch de feature | — | 4 |
+| D02 Layout e página inicial | CSC-34 | `isabella/D02-layout-base` | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | 4 |
+| B01 Erro 500 sem registro | CSC-35 | `isabella/B01-log-erro-500` | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | 2 |
+| B02 Erros do servidor no formulário | CSC-36 | `isabella/B02-erros-servidor-formulario` | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | 3 |
+| Correção do diagrama de casos de uso | CSC-37 | `carolina/corrigir-diagrama-casos-de-uso` | [#21](https://github.com/isabvenancio/atividades_aps/pull/21) | 1 |
+| P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
+| P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
+| P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24) e o PR final | em andamento |
+
+**Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
+
+| Integrante | Commits | O que desenvolveu |
+|---|---|---|
+| **Isabella** | 42 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01 e B02; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
+| **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
+| **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
+
+O histórico completo está nos [commits](https://github.com/isabvenancio/atividades_aps/commits/feature/uc-013-criar-pedido-desculpa) e nos [pull requests](https://github.com/isabvenancio/atividades_aps/pulls?q=is%3Apr) do repositório. O painel de acompanhamento fica em [docs/plano-uc-013.md](docs/plano-uc-013.md), seção 7.

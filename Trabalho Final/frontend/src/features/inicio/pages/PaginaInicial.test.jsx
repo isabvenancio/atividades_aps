@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import PaginaInicial from './PaginaInicial.jsx';
 
 test('apresenta os três passos do pedido na ordem do UC-013', () => {
-  render(<PaginaInicial />);
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><PaginaInicial /></MemoryRouter>);
 
   const secao = screen.getByRole('region', { name: 'Como funciona o pedido' });
   const passos = within(secao).getAllByRole('listitem');
@@ -14,10 +15,9 @@ test('apresenta os três passos do pedido na ordem do UC-013', () => {
   expect(secao).toHaveTextContent('Só o título é obrigatório');
 });
 
-test('mostra o que já está pronto e o que ainda está em desenvolvimento', () => {
-  render(<PaginaInicial />);
+test('mostra o andamento da entrega', () => {
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><PaginaInicial /></MemoryRouter>);
 
   const itens = within(screen.getByRole('region', { name: 'Andamento desta entrega' })).getAllByRole('listitem');
-  expect(itens.filter((item) => item.textContent.startsWith('Pronto'))).toHaveLength(3);
-  expect(itens.filter((item) => item.textContent.startsWith('Em desenvolvimento'))).toHaveLength(1);
+  expect(itens.filter((item) => item.textContent.startsWith('Pronto'))).toHaveLength(4);
 });
