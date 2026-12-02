@@ -73,7 +73,11 @@ export default function CriarPedidoPage() {
       {carregandoDados ? (
         <p role="status">Carregando categorias e destinatários...</p>
       ) : pedido ? (
-        <RascunhoSalvo dadosFaltantesParaGerar={pedido.dadosFaltantesParaGerar} />
+        <RascunhoSalvo
+          dadosFaltantesParaGerar={pedido.dadosFaltantesParaGerar}
+          onNovoPedido={limpar}
+          onVoltar={() => navigate('/')}
+        />
       ) : (
         <>
           {erros?.filter(({ campo }) => campo === 'geral' || campo === 'sessao')

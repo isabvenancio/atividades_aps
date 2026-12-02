@@ -5,7 +5,7 @@ Isabella Barela Venancio · Carolina Yumi Toyota · Matheus Lara Campos · Gabri
 
 Este documento segue os seis itens pedidos para a apresentação. Todos os artefatos citados estão nesta pasta (`Trabalho Final/`).
 
-> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 56 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`.
+> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 58 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`.
 
 ---
 
@@ -78,9 +78,9 @@ Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](d
 | **RNF-002** Privacidade: consultas isolam os dados do usuário | **Atendido** | `rotasApoio.test.js` (duas contas recebem listas diferentes) |
 | **RNF-003** Usabilidade: mensagens em português, rótulos claros, navegação por teclado | **Atendido** no formulário e no layout | `PedidoForm.test.jsx` (percorre os campos com Tab), `App.test.jsx` (link "Pular para o conteúdo") |
 | **RNF-006** Integridade: sem estados parciais | **Atendido** para este caso: o pedido é gravado num único `INSERT`; falha não deixa registro; categoria tem chave estrangeira | `rotaPedidos.test.js` ("500 em uma falha de escrita não confirma o pedido…") |
-| **RNF-007** Observabilidade: falhas registradas sem dados pessoais | **Parcial.** Toda resposta 500 registra o erro com método e rota (B01); falta o identificador de correlação | `rotaPedidos.test.js` e `rotasApoio.test.js` (testes B01) |
+| **RNF-007** Observabilidade: falhas registradas sem dados pessoais | **Parcial.** Toda resposta 500 registra o erro com método e rota (B01), sem o corpo da requisição; faltam o identificador de correlação e o instante no registro | `rotaPedidos.test.js` e `rotasApoio.test.js` (testes B01) |
 | **RNF-008** Manutenibilidade: separar interface, aplicação, domínio e persistência | **Atendido.** Camadas `controller → service → domain ← repository` | [diagrama de classes](docs/diagrama-classes-uc-013.md), seção 4 |
-| **RNF-005** Compatibilidade: navegadores de desktop e celular | **Parcial.** A página inicial foi conferida no computador e no celular (375 px); a tela de criação foi conferida no computador. Não houve teste em vários navegadores | Verificação manual (D02 e P11) |
+| **RNF-005** Compatibilidade: navegadores de desktop e celular | **Parcial.** A página inicial e a tela de criação foram conferidas no computador e na largura de celular (375 px, sem rolagem lateral). Não houve teste em vários navegadores | Verificação manual (D02, P11 e revisão final) |
 | **RNF-004** Desempenho | **Não verificado** nesta entrega | — |
 
 Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔ PR): [docs/rastreabilidade-uc-013.md](docs/rastreabilidade-uc-013.md).
@@ -105,6 +105,74 @@ Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔
 6. **Gravar:** a Persistência salva o pedido; uma falha encerra sem confirmar (E2).
 7. **P6 — Confirmação:** a Interface mostra o rascunho salvo e os dados que faltam.
 
+#### Diagrama de sequência de projeto (classes implementadas)
+
+O diagrama acima é o de análise, com linhas de vida abstratas. O diagrama abaixo mostra o mesmo fluxo com as classes que foram implementadas. O passo P1 (`prepararRascunho`) virou o carregamento das listas de apoio (`GET /api/categorias` e `GET /api/destinatarios`), e o bloco A4 (contexto do perfil) ficou fora do escopo.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant Tela as CriarPedidoPage / PedidoForm
+    participant Api as useCriarPedido / pedidoApi
+    participant Auth as autenticar
+    participant Ctrl as PedidoController
+    participant Svc as PedidoService
+    participant Pol as PedidoPolicy
+    participant Repo as Repositórios SQLite
+    participant Ped as Pedido
+
+    U->>Tela: abre /pedidos/novo (P1)
+    Tela->>Api: listarCategorias() e listarDestinatarios()
+    Api->>Auth: GET /api/categorias e /api/destinatarios
+    Auth->>Ctrl: req.contaId (ou 401, E1)
+    Ctrl->>Repo: listarAtivas() e listarDaConta(contaId)
+    Repo-->>Tela: categorias ativas e destinatários da conta
+    Tela-->>U: título obrigatório e dados opcionais (P2)
+
+    alt A6: Cancelar
+        U->>Tela: Cancelar
+        Tela-->>U: volta ao início, nada é enviado
+    else Salvar rascunho
+        U->>Tela: título e dados disponíveis (P3)
+        Tela->>Tela: lerRascunho e validarRascunho (A5 no cliente)
+        Tela->>Api: criar(dados)
+        Api->>Auth: POST /api/pedidos (Bearer dev:conta)
+        alt E1: sessão inválida
+            Auth-->>Api: 401 SESSAO_INVALIDA
+        else sessão válida
+            Auth->>Ctrl: criar(req) com req.contaId
+            Ctrl->>Svc: criarRascunho(contaId, corpo)
+            Svc->>Pol: validar(dados) e normalizar(dados) (P4)
+            alt A5: dado inválido
+                Svc-->>Api: 400 DADOS_INVALIDOS com os campos
+            else dados válidos
+                opt categoria informada
+                    Svc->>Repo: buscarAtivaPorId(id)
+                end
+                alt A2: destinatário cadastrado
+                    Svc->>Repo: buscarDaConta(contaId, id)
+                    Note over Svc,Repo: outra conta ou inexistente: 404 (E1, RN-003)
+                else A3: destinatário direto
+                    Svc->>Svc: usa nome, tipo e proximidade sem cadastrar
+                else A1: sem destinatário
+                    Svc->>Svc: segue sem destinatário
+                end
+                Svc->>Ped: novoRascunho(fotografia, estado rascunho) (P5)
+                Svc->>Repo: inserir(pedido)
+                alt E2: falha ao gravar
+                    Svc-->>Api: 500 FALHA_AO_SALVAR (erro registrado no servidor)
+                else gravado
+                    Svc-->>Ctrl: paraResposta() com dadosFaltantesParaGerar
+                    Ctrl-->>Api: 201 Created
+                end
+            end
+        end
+        Api-->>Tela: pedido ou erros
+        Tela-->>U: RascunhoSalvo com os dados que faltam (P6) ou mensagens nos campos
+    end
+```
+
 ### 2.2 Diagrama de classes
 
 O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs/diagrama-classes-uc-013.md](docs/diagrama-classes-uc-013.md). Classes usadas no UC-013:
@@ -112,7 +180,7 @@ O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs
 | Classe | Camada | Responsabilidade | Relacionamentos | Onde está |
 |---|---|---|---|---|
 | `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
-| `RascunhoSalvo` | Apresentação | Confirma o rascunho e lista os dados que faltam para gerar (passo 6) | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
+| `RascunhoSalvo` | Apresentação | Confirma o rascunho, lista os dados que faltam para gerar (passo 6) e oferece criar outro pedido ou voltar ao início | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
 | `useCriarPedido` | Apresentação (hook) | Estados `ocioso`, `carregando`, `sucesso` e `erro`; converte 400, 401, 404, 500 e falha de rede em mensagens | Usa `pedidoApi` | [useCriarPedido.js](frontend/src/compartilhado/hooks/useCriarPedido.js) |
 | `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão | Fala com o `PedidoController` por HTTP | [pedidoApi.js](frontend/src/compartilhado/api/pedidoApi.js) |
 | `PedidoForm` | Apresentação | Formulário: lê, valida e entrega os dados pelo `onSubmit`; cancelar limpa tudo | Compõe `SeletorDestinatario` e `CampoPedido`; usa `rascunho.js` | [PedidoForm.jsx](frontend/src/features/criar-pedido/components/PedidoForm.jsx) |
@@ -153,11 +221,11 @@ Abrir `http://localhost:5173`.
 1. Na página inicial, clicar em **Criar pedido de desculpa** (abre `/pedidos/novo`). A tela avisa que só o título é obrigatório e carrega as categorias e os destinatários da conta (passos 1 e 2).
 2. Informar o título "Atraso na reunião", escolher a categoria **Trabalho** e, em Destinatário, **Escolher cadastrado → Rita** (passo 3, A2).
 3. Clicar em **Salvar rascunho** (passos 4 e 5).
-4. A tela mostra **"Rascunho salvo"** e lista **Situação** como o dado que falta para gerar uma sugestão (passo 6).
+4. A tela mostra **"Rascunho salvo"** e lista **Situação** como o dado que falta para gerar uma sugestão (passo 6). Os botões **Criar outro pedido** e **Voltar ao início** abrem um formulário novo ou voltam à página inicial.
 
 Verificado em 02/12/2026: o `POST /api/pedidos` respondeu 201, e o pedido foi gravado na conta `conta-dev`, em `rascunho`, com a fotografia de Rita (colega / média, origem `cadastrado`).
 
-**Variações para mostrar em seguida:** só o título (A1, a tela lista Situação, Categoria e Destinatário); **Informar direto** com nome, tipo e proximidade (A3); título vazio, que mostra "Informe um título para o pedido." sem enviar (A5); **Cancelar**, que volta ao início sem gravar (A6).
+**Variações para mostrar em seguida** (com **Criar outro pedido**): só o título (A1, a tela lista Situação, Categoria e Destinatário); **Informar direto** com nome, tipo e proximidade (A3); título vazio, que mostra "Informe um título para o pedido." sem enviar (A5); **Cancelar**, que volta ao início sem gravar (A6).
 
 **Para mostrar a resposta da API sem a tela** (PowerShell):
 
@@ -233,11 +301,11 @@ Tabelas criadas em [banco.js](backend/src/pedidos/repository/banco.js); dados de
 
 ## 5. Organização e divisão do trabalho no Jira
 
-Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: **Épico** CSC-2 (UC-013) → **Histórias** CSC-8 e CSC-9 → **Subtarefas** P01 a P12, mais **Tarefas** (T00, P13, D01, D02) e **Bugs** (B01, B02, CSC-37). Colunas: A fazer → Fazendo → Em análise → Feito. As sprints são marcadas pelas etiquetas `sprint-1` e `sprint-2`.
+Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: **Épico** CSC-2 (UC-013) → **Histórias** CSC-8 e CSC-9 → **Subtarefas** P01 a P12, mais **Tarefas** (T00, P13, D01, D02) e **Bugs** (B01, B02, B03, CSC-37). Colunas: A fazer → Fazendo → Em análise → Feito. As sprints são marcadas pelas etiquetas `sprint-1` e `sprint-2`.
 
 | Integrante | Tarefas | Estado em 02/12 |
 |---|---|---|
-| **Isabella** | T00 estrutura (CSC-3), P01 domínio (CSC-21), P02 serviço (CSC-22), P03 testes do serviço (CSC-27), D01 diagrama de classes (CSC-33), D02 layout (CSC-34), B01 log do erro 500 (CSC-35), B02 erros no formulário (CSC-36) | Feito |
+| **Isabella** | T00 estrutura (CSC-3), P01 domínio (CSC-21), P02 serviço (CSC-22), P03 testes do serviço (CSC-27), D01 diagrama de classes (CSC-33), D02 layout (CSC-34), B01 log do erro 500 (CSC-35), B02 erros no formulário (CSC-36), B03 ações do rascunho salvo (CSC-38) | Feito |
 | | P13 documentação e PR final (CSC-5) | Feito |
 | **Carolina** | P04 SQLite (CSC-28), P05 POST e sessão (CSC-23), P06 GETs de apoio (CSC-29), correção do diagrama de casos de uso (CSC-37) | Feito |
 | **Matheus** | P07 formulário (CSC-24), P08 validação e destinatário (CSC-25), P09 testes do front (CSC-30) | Feito |
@@ -245,7 +313,7 @@ Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: 
 
 As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto não tem itens abertos.
 
-**Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (80 no back-end e 56 no front-end), diagrama de classes, rastreabilidade e CI.
+**Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (80 no back-end e 58 no front-end), diagrama de classes, rastreabilidade e CI.
 
 **Pendente:** nada. O PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) foi integrado na `main` em 02/12/2026, com o CI aprovado. O GIF do fluxo, previsto na P13, foi substituído pela demonstração ao vivo.
 
@@ -253,7 +321,7 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 
 - Alguns PRs foram integrados na `main` em vez da branch de feature (#5 a #9, #16, #18 a #20 e #23), por causa da base padrão do GitHub e do aviso "Compare & pull request". A branch de feature foi realinhada com a `main` sem reescrever o histórico; os detalhes estão no plano.
 - Vários PRs foram integrados sem revisão registrada no GitHub.
-- A revisão encontrou dois defeitos, registrados como Bug: a resposta 500 não deixava registro (B01) e o erro do servidor continuava no campo depois de corrigido (B02).
+- A revisão encontrou dois defeitos, registrados como Bug: a resposta 500 não deixava registro (B01) e o erro do servidor continuava no campo depois de corrigido (B02). A revisão final, em 02/12, encontrou mais um (B03): a tela "Rascunho salvo" não tinha como voltar ao início nem criar outro pedido, e ganhou os botões **Criar outro pedido** e **Voltar ao início**.
 - O primeiro diagrama de classes foi refeito após o retorno do professor (D01), e o diagrama de casos de uso foi corrigido (CSC-37).
 - A parte da Gabriela (P10 a P12) só foi entregue em 30/11, no fim da segunda sprint. Até lá, a demonstração pela tela dependia dela; a página inicial (D02) foi feita para a interface não ficar vazia.
 - O cliente da API e o hook ficaram em `frontend/src/compartilhado/`, e não em `features/criar-pedido/api` como o plano previa; o diagrama de classes registra o local real.
@@ -285,17 +353,18 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 | D02 Layout e página inicial | CSC-34 | `isabella/D02-layout-base` | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | 4 |
 | B01 Erro 500 sem registro | CSC-35 | `isabella/B01-log-erro-500` | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | 2 |
 | B02 Erros do servidor no formulário | CSC-36 | `isabella/B02-erros-servidor-formulario` | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | 3 |
+| B03 Ações da tela de rascunho salvo | CSC-38 | `isabella/B03-acoes-rascunho-salvo` | PR da revisão final | 1 |
 | Correção do diagrama de casos de uso | CSC-37 | `carolina/corrigir-diagrama-casos-de-uso` | [#21](https://github.com/isabvenancio/atividades_aps/pull/21) | 1 |
 | P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
 | P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) | 11 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | 12 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 45 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01 e B02; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Isabella** | 47 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
 | **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |

@@ -56,3 +56,10 @@
   color: #1b5e20;
   font-size: 0.95rem;
 }
+
+.rascunho-salvo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
