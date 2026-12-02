@@ -7,7 +7,7 @@ São dois tipos de diagrama, com propósitos diferentes:
 1. **Diagrama de classes de domínio (seção 1):** só os conceitos do negócio (conta, pedido, destinatário e categoria) e como eles se relacionam. Não tem tela, controller nem banco.
 2. **Diagrama de classes de projeto (seção 2):** as classes que implementam o caso de uso, nas camadas **Apresentação**, **Aplicação**, **Domínio** e **Infraestrutura**. Para ficar legível, ele foi dividido em três partes: back-end, front-end e erros. A camada de cada classe aparece no estereótipo, por exemplo `«controller · Apresentação»`. A seção 2.4 mostra o banco de dados e como as classes viram tabelas.
 
-O documento reflete o código integrado na `feature/uc-013-criar-pedido-desculpa` até a P09. Só a página e o cliente da API (P10 e P11) aparecem como planejados.
+O documento reflete o código integrado na `feature/uc-013-criar-pedido-desculpa` com todas as tarefas do UC-013 (P01 a P12, D02, B01 e B02).
 
 Convenções usadas:
 - **Visibilidade:** `-` é privado e `+` é público. Os atributos das entidades são privados e só mudam pelas operações da própria classe (encapsulamento).
@@ -261,11 +261,35 @@ classDiagram
     direction LR
 
     class CriarPedidoPage {
-        <<tela · Apresentação · planejada P11>>
+        <<tela · Apresentação · rota /pedidos/novo>>
         -categorias : List~Categoria~
         -destinatarios : List~Destinatario~
-        +carregarOpcoes() void
-        +exibirRascunhoSalvo(resposta : RespostaPedido) void
+        -carregandoDados : Boolean
+        -erroCarregamento : String
+        -carregarDados() void
+        -handleSubmit(dados : DadosPedido) void
+        -handleCancel() void
+    }
+
+    class RascunhoSalvo {
+        <<componente · Apresentação>>
+        +dadosFaltantesParaGerar : List~String~
+    }
+
+    class useCriarPedido {
+        <<hook · Apresentação>>
+        -estado : String
+        -erros : List~Problema~
+        -pedido : RespostaPedido
+        +criar(dados : DadosPedido) Promise~Object~
+        +limpar() void
+    }
+
+    class pedidoApi {
+        <<cliente HTTP · Apresentação>>
+        +criarPedido(dados : DadosPedido) Promise~Object~
+        +listarCategorias() Promise~Object~
+        +listarDestinatarios() Promise~Object~
     }
 
     class PedidoForm {
@@ -310,18 +334,22 @@ classDiagram
     }
 
     CriarPedidoPage "1" *-- "1" PedidoForm
+    CriarPedidoPage "1" *-- "0..1" RascunhoSalvo : após o 201
+    CriarPedidoPage ..> useCriarPedido : criar e limpar
+    CriarPedidoPage ..> pedidoApi : carrega as listas
+    useCriarPedido ..> pedidoApi : criarPedido
     PedidoForm "1" *-- "1" SeletorDestinatario
     PedidoForm "1" *-- "4" CampoPedido
     SeletorDestinatario "1" *-- "1..4" CampoPedido
     PedidoForm ..> rascunho : lê e valida
-    CriarPedidoPage ..> PedidoController : HTTP /api, cliente da P10
+    pedidoApi ..> PedidoController : HTTP /api
 
     note for SeletorDestinatario "modo: nenhum, cadastrado (A2) ou direto (A3). Envia destinatarioId ou destinatario, nunca os dois"
 ```
 
 O `PedidoForm` é um componente puro: recebe os dados pelas propriedades (`+`) e devolve o resultado pelos callbacks `onSubmit` e `onCancel`, sem chamar a API. O estado interno (`-`) guarda só o modo do destinatário e os erros. Os valores dos campos são lidos no envio, com `FormData`, pela função `lerRascunho`. O `CampoPedido` junta rótulo, controle e mensagem de erro com `aria-invalid` e `aria-describedby` (RNF-003).
 
-A `CriarPedidoPage` e o cliente da API (`pedidoApi` e `useCriarPedido`) são as tasks P11 e P10, ainda não implementadas.
+A `CriarPedidoPage` (P11) é a única parte do front que conhece a API: carrega as listas pelo `pedidoApi` e envia o pedido pelo hook `useCriarPedido` (P10), que guarda o estado da requisição e converte as respostas 400, 401, 404 e 500 em mensagens. O `pedidoApi` e o hook ficam em `frontend/src/compartilhado/`, e não em `features/criar-pedido/api`, como o plano previa. `useCriarPedido` e `pedidoApi` são funções e objetos JavaScript, e não classes; aparecem no diagrama com estereótipo porque têm responsabilidade própria.
 
 ### 2.3 Erros do domínio
 
@@ -419,7 +447,10 @@ A composição `Pedido ◆— FotografiaDestinatario` vira colunas da própria t
 
 | Classe | Camada | Responsabilidade | Depende de | RN, RF e UC |
 |---|---|---|---|---|
-| `CriarPedidoPage` (planejada, P11) | Apresentação | Abrir a tela, carregar categorias e destinatários e mostrar o rascunho salvo com os dados que faltam (passo 6) | `PedidoForm`, cliente da API (P10) | RF-013, UC-013 |
+| `CriarPedidoPage` | Apresentação | Abrir a tela, carregar categorias e destinatários e mostrar o rascunho salvo com os dados que faltam (passo 6) | `PedidoForm`, `RascunhoSalvo`, `useCriarPedido`, `pedidoApi` | RF-013, UC-013 |
+| `RascunhoSalvo` | Apresentação | Confirmar o rascunho e listar os dados que faltam para gerar | — | RN-008 |
+| `useCriarPedido` | Apresentação | Guardar o estado da requisição e converter 400, 401, 404, 500 e falha de rede em mensagens | `pedidoApi` | RNF-003, E1, E2 |
+| `pedidoApi` | Apresentação | Chamar `POST /api/pedidos` e os dois `GET` com o cabeçalho da sessão | API REST (HTTP) | RF-013 |
 | `PedidoForm` | Apresentação | Montar o formulário, validar antes de enviar (título vazio não envia, A5), entregar os dados pelo `onSubmit` e limpar tudo ao cancelar (A6) | `SeletorDestinatario`, `CampoPedido`, `rascunho` | RN-008, RNF-003 |
 | `SeletorDestinatario` | Apresentação | Mostrar os modos nenhum, cadastrado (A2) e direto (A3) e os campos de cada modo | `CampoPedido` | RN-007 |
 | `CampoPedido` | Apresentação | Juntar rótulo, controle e mensagem de erro acessível | — | RNF-003 |
@@ -463,14 +494,16 @@ RN-003, RN-007, RN-008
         → Classes e operações (tabela abaixo)
           → Diretórios: backend/src/compartilhado/auth
                         backend/src/pedidos/{domain, service, repository, controller}
-                        frontend/src/features/criar-pedido/{components, pages, api}
+                        frontend/src/features/criar-pedido/{components, pages}
+                        frontend/src/compartilhado/{api, hooks, layout}
 ```
 
 | Linha de vida no diagrama de sequência | Classes | Task | Situação | Arquivo |
 |---|---|---|---|---|
 | Interface | `PedidoForm`, `CampoPedido` | P07 | **Implementada** | `frontend/src/features/criar-pedido/components` |
 | Interface | `SeletorDestinatario`, `rascunho` | P08 | **Implementada** | `frontend/src/features/criar-pedido/components` e `rascunho.js` |
-| Interface | `CriarPedidoPage`, cliente da API | P10, P11 | Planejada | `frontend/src/features/criar-pedido/pages` e `api` |
+| Interface | `pedidoApi`, `useCriarPedido` | P10 | **Implementada** | `frontend/src/compartilhado/api` e `hooks` |
+| Interface | `CriarPedidoPage`, `RascunhoSalvo` | P11 | **Implementada** | `frontend/src/features/criar-pedido/pages` e `components` |
 | Serviço de pedidos (sessão) | `autenticar` | P05 | **Implementada** | `backend/src/compartilhado/auth/autenticar.js` |
 | Serviço de pedidos (entrada) | `PedidoController`, `tratarErro` | P05, P06 | **Implementada** | `backend/src/pedidos/controller` |
 | Serviço de pedidos | `PedidoService`, `DadosPedido`, `RespostaPedido` | P02, P03 | **Implementada** | `backend/src/pedidos/service/PedidoService.js` |
@@ -480,7 +513,7 @@ RN-003, RN-007, RN-008
 | Persistência | Interfaces dos repositórios | P02 | **Implementada** (contrato no comentário do serviço) | `backend/src/pedidos/service/PedidoService.js` |
 | Persistência | `...RepositorySqlite`, `banco`, `seed`, tabelas `categorias` e `destinatarios` | P04 | **Implementada** | `backend/src/pedidos/repository` |
 
-Os nomes das classes planejadas (P10 e P11) são uma proposta. Se a implementação usar outros nomes, este documento deve ser atualizado no mesmo PR.
+Todas as classes do diagrama estão implementadas. Se o código mudar, este documento deve ser atualizado no mesmo PR.
 
 ## 6. Pontos de atenção do projeto
 
