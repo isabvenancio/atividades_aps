@@ -189,14 +189,18 @@ Trabalho Final/
 │   │   └── controller/       # PedidoController (POST /api/pedidos,
 │   │                         # GET /api/categorias, GET /api/destinatarios),
 │   │                         # tratarErro                                           → P05, P06, P12
-└── frontend/src/features/criar-pedido/
-    ├── rascunho.js           # lerRascunho, validarRascunho                         → P08
-    ├── components/           # PedidoForm, CampoPedido, SeletorDestinatario         → P07, P08, P09
-    ├── api/                  # pedidoApi.js, useCriarPedido                         → P10
-    └── pages/                # CriarPedidoPage, RascunhoSalvo                       → P11
+└── frontend/src/
+    ├── App.jsx               # rotas / e /pedidos/novo                              → P11
+    ├── compartilhado/api/    # pedidoApi.js                                          → P10
+    ├── compartilhado/hooks/  # useCriarPedido.js                                     → P10
+    └── features/criar-pedido/
+        ├── rascunho.js       # lerRascunho, validarRascunho                         → P08
+        ├── components/       # PedidoForm, CampoPedido, SeletorDestinatario,
+        │                     # RascunhoSalvo                                        → P07 a P09, P11
+        └── pages/            # CriarPedidoPage                                      → P11
 ```
 
-Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite. Situação em 23/11/2026: P01 a P09 implementadas; `api/` e `pages/` (P10 e P11) ainda não existem.
+Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite. Situação em 02/12/2026: P01 a P12 implementadas. O cliente da API e o hook ficaram em `compartilhado/`, e não em `features/criar-pedido/api`, como previsto no início.
 
 ## 7. Diagrama de sequência
 
