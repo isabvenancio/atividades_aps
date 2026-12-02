@@ -13,17 +13,21 @@ Requer **Node 20 ou superior**. Use dois terminais, a partir da raiz do reposit�
 ```bash
 cd "Trabalho Final/backend"
 npm install
-npm run seed     # cria o banco SQLite com dados de teste
-npm run dev      # API em http://localhost:3000
+npm run seed
+npm run dev
 ```
+
+O `npm run seed` cria o banco SQLite com dados de teste, e o `npm run dev` sobe a API em http://localhost:3000.
 
 **Front-end (React + Vite), terminal 2:**
 
 ```bash
 cd "Trabalho Final/frontend"
 npm install
-npm run dev      # http://localhost:5173 (as chamadas /api vão para a porta 3000)
+npm run dev
 ```
+
+Abra http://localhost:5173. As chamadas `/api` vão para a porta 3000. Copie só os comandos: no `cmd` do Windows, um comentário com `#` na mesma linha vai junto como argumento, e o Vite mostra uma página em branco.
 
 O `npm run seed` cria duas categorias ativas (Trabalho e Família) e uma arquivada. A conta `conta-dev` tem a destinatária Rita, e a conta `conta-outra` tem o Caio. Enquanto o login (UC-002) não existe, a sessão é provisória: o cabeçalho `Authorization: Bearer dev:<conta>` identifica a conta, só fora de produção.
 

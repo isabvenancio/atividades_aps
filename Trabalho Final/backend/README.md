@@ -9,11 +9,15 @@ Requer Node 20 ou superior. A partir da raiz do repositório:
 ```bash
 cd "Trabalho Final/backend"
 npm install
-npm run seed     # prepara o SQLite com dados de desenvolvimento
-npm run dev      # API em http://localhost:3000
-npm test         # Jest + Supertest
-npm run lint     # ESLint
+npm run seed
+npm run dev
 ```
+
+- `npm run seed` prepara o SQLite com dados de desenvolvimento.
+- `npm run dev` sobe a API em http://localhost:3000.
+- `npm test` roda os testes (Jest + Supertest), e `npm run lint` roda o ESLint.
+
+Copie só os comandos: no `cmd` do Windows, um comentário com `#` na mesma linha vai junto como argumento.
 
 Teste rápido: `curl http://localhost:3000/api/saude` deve responder `{"status":"ok"}`.
 
