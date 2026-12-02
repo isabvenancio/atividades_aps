@@ -355,18 +355,18 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 | D02 Layout e página inicial | CSC-34 | `isabella/D02-layout-base` | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | 4 |
 | B01 Erro 500 sem registro | CSC-35 | `isabella/B01-log-erro-500` | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | 2 |
 | B02 Erros do servidor no formulário | CSC-36 | `isabella/B02-erros-servidor-formulario` | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | 3 |
-| B03 Ações da tela de rascunho salvo | CSC-38 | `isabella/B03-acoes-rascunho-salvo` | PR da revisão final | 1 |
+| B03 Ações da tela de rascunho salvo | CSC-38 | `isabella/B03-acoes-rascunho-salvo` | [#32](https://github.com/isabvenancio/atividades_aps/pull/32), [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | 1 |
 | Correção do diagrama de casos de uso | CSC-37 | `carolina/corrigir-diagrama-casos-de-uso` | [#21](https://github.com/isabvenancio/atividades_aps/pull/21) | 1 |
 | P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
 | P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | 13 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | 14 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 48 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Isabella** | 49 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
 | **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
