@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import RascunhoSalvo from './RascunhoSalvo';
 
 describe('RascunhoSalvo', () => {
@@ -36,5 +37,23 @@ describe('RascunhoSalvo', () => {
     const faltantes = ['campoDesconhecido'];
     render(<RascunhoSalvo dadosFaltantesParaGerar={faltantes} />);
     expect(screen.getByText('campoDesconhecido')).toBeInTheDocument();
+  });
+
+  test('oferece criar outro pedido e voltar ao início', async () => {
+    const user = userEvent.setup();
+    const onNovoPedido = vi.fn();
+    const onVoltar = vi.fn();
+    render(<RascunhoSalvo dadosFaltantesParaGerar={['situacao']} onNovoPedido={onNovoPedido} onVoltar={onVoltar} />);
+
+    await user.click(screen.getByRole('button', { name: 'Criar outro pedido' }));
+    await user.click(screen.getByRole('button', { name: 'Voltar ao início' }));
+
+    expect(onNovoPedido).toHaveBeenCalledTimes(1);
+    expect(onVoltar).toHaveBeenCalledTimes(1);
+  });
+
+  test('sem ações, não mostra botões', () => {
+    render(<RascunhoSalvo />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

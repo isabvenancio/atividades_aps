@@ -1,6 +1,6 @@
 import './RascunhoSalvo.css';
 
-export default function RascunhoSalvo({ dadosFaltantesParaGerar = [] }) {
+export default function RascunhoSalvo({ dadosFaltantesParaGerar = [], onNovoPedido, onVoltar }) {
   const labels = {
     situacao: 'Situação',
     categoria: 'Categoria',
@@ -21,6 +21,12 @@ export default function RascunhoSalvo({ dadosFaltantesParaGerar = [] }) {
           </ul>
         </>
       ) : <p>Todos os dados foram preenchidos! A geração de sugestões ainda não está disponível.</p>}
+      {(onNovoPedido || onVoltar) && (
+        <div className="rascunho-salvo__acoes">
+          {onNovoPedido && <button type="button" onClick={onNovoPedido}>Criar outro pedido</button>}
+          {onVoltar && <button type="button" onClick={onVoltar}>Voltar ao início</button>}
+        </div>
+      )}
     </section>
   );
 }
