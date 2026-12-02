@@ -9,7 +9,7 @@ test('o seed pode ser repetido e preserva os dados existentes', () => {
     popularBanco(banco);
 
     expect(banco.prepare('SELECT ativa, COUNT(*) AS n FROM categorias GROUP BY ativa ORDER BY ativa').all())
-      .toEqual([{ ativa: 0, n: 1 }, { ativa: 1, n: 2 }]);
+      .toEqual([{ ativa: 0, n: 1 }, { ativa: 1, n: 5 }]);
     expect(banco.prepare('SELECT conta_id, nome FROM destinatarios ORDER BY conta_id').all())
       .toEqual([{ conta_id: 'conta-dev', nome: 'Ana' }, { conta_id: 'conta-outra', nome: 'Caio' }]);
   } finally {
