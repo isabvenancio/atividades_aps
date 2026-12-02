@@ -49,10 +49,10 @@ O fluxo principal também foi verificado pela tela em 02/12/2026: o `POST /api/p
 | D02 Layout e página inicial | CSC-34 | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | Feito |
 | B01 Erro 500 sem registro | CSC-35 | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | Feito |
 | B02 Erros do servidor no formulário | CSC-36 | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | Feito |
-| B03 Ações da tela de rascunho salvo | CSC-38 | PR da revisão final | Feito |
+| B03 Ações da tela de rascunho salvo | CSC-38 | [#32](https://github.com/isabvenancio/atividades_aps/pull/32), [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
 | P10 Cliente da API | CSC-31 | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | Feito |
 | P11 Página de criação | CSC-26 | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | Feito |
 | P12 Testes de integração | CSC-32 | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | Feito |
-| P13 Documentação e PR final | CSC-5 | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | Feito |
+| P13 Documentação e PR final | CSC-5 | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
 
 Atualizar esta tabela e a do painel do plano quando cada PR for integrado.

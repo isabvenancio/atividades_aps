@@ -229,8 +229,8 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 | D02 | Isabella | `isabella/D02-layout-base` | CSC-34 | Gabriela | [#17](https://github.com/isabvenancio/atividades_aps/pull/17) | Feito |
 | B01 | Isabella | `isabella/B01-log-erro-500` | CSC-35 | Carolina | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | Feito |
 | B02 | Isabella | `isabella/B02-erros-servidor-formulario` | CSC-36 | Matheus | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | Feito |
-| B03 | Isabella | `isabella/B03-acoes-rascunho-salvo` | CSC-38 | — | PR da revisão final | Feito |
-| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | Feito |
+| B03 | Isabella | `isabella/B03-acoes-rascunho-salvo` | CSC-38 | — | [#32](https://github.com/isabvenancio/atividades_aps/pull/32), [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
+| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
 
 O status é o do Jira em 02/12/2026. A P10, a P11 e a P12 foram entregues em 30/11/2026 e passaram para Feito, com link do PR e evidências, depois da verificação do fluxo completo pela tela.
 
