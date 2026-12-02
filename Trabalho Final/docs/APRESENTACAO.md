@@ -3,7 +3,7 @@
 **VazaApp** · Análise e Projeto de Software · UEM · Prof. Dr. João Choma
 Isabella Barela Venancio · Carolina Yumi Toyota · Matheus Lara Campos · Gabriela Borborema Paes Barreto
 
-Este documento segue os seis itens pedidos para a apresentação. Todos os artefatos citados estão nesta pasta (`Trabalho Final/`).
+Este documento segue os seis itens pedidos para a apresentação. Todos os documentos e diagramas citados estão nesta pasta (`Trabalho Final/docs/`); o código está em `Trabalho Final/backend` e `Trabalho Final/frontend`.
 
 > **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 58 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`.
 
@@ -14,6 +14,8 @@ Este documento segue os seis itens pedidos para a apresentação. Todos os artef
 ### 1.1 Identificação
 
 **UC-013 — Criar pedido de desculpa.** Não é login nem geração de relatório.
+
+Documentos de análise de origem, nesta pasta: [casos de uso](analise/casos_de_uso.pdf) (UC-013 na seção correspondente), [diagrama de casos de uso](diagramas/casos-de-uso.svg), [regras de negócio](analise/regras_de_negocio.pdf) e [requisitos](analise/requisitos.pdf). São cópias das entregas das atividades 2 e de 26 de agosto, que continuam em `Atividades/`.
 
 ### 1.2 Definição
 
@@ -52,7 +54,7 @@ Este documento segue os seis itens pedidos para a apresentação. Todos os artef
 - **Sucesso:** pedido próprio registrado como rascunho, com título e fotografia dos dados disponíveis; nenhuma sugestão é gerada.
 - **Falha ou cancelamento:** nenhum pedido novo é confirmado.
 
-Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](docs/uc-013-especificacao.md).
+Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](uc-013-especificacao.md).
 
 ### 1.3 Regras de negócio e como foram implementadas
 
@@ -79,11 +81,11 @@ Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](d
 | **RNF-003** Usabilidade: mensagens em português, rótulos claros, navegação por teclado | **Atendido** no formulário e no layout | `PedidoForm.test.jsx` (percorre os campos com Tab), `App.test.jsx` (link "Pular para o conteúdo") |
 | **RNF-006** Integridade: sem estados parciais | **Atendido** para este caso: o pedido é gravado num único `INSERT`; falha não deixa registro; categoria tem chave estrangeira | `rotaPedidos.test.js` ("500 em uma falha de escrita não confirma o pedido…") |
 | **RNF-007** Observabilidade: falhas registradas sem dados pessoais | **Parcial.** Toda resposta 500 registra o erro com método e rota (B01), sem o corpo da requisição; faltam o identificador de correlação e o instante no registro | `rotaPedidos.test.js` e `rotasApoio.test.js` (testes B01) |
-| **RNF-008** Manutenibilidade: separar interface, aplicação, domínio e persistência | **Atendido.** Camadas `controller → service → domain ← repository` | [diagrama de classes](docs/diagrama-classes-uc-013.md), seção 4 |
+| **RNF-008** Manutenibilidade: separar interface, aplicação, domínio e persistência | **Atendido.** Camadas `controller → service → domain ← repository` | [diagrama de classes](diagrama-classes-uc-013.md), seção 4 |
 | **RNF-005** Compatibilidade: navegadores de desktop e celular | **Parcial.** A página inicial e a tela de criação foram conferidas no computador e na largura de celular (375 px, sem rolagem lateral). Não houve teste em vários navegadores | Verificação manual (D02, P11 e revisão final) |
 | **RNF-004** Desempenho | **Não verificado** nesta entrega | — |
 
-Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔ PR): [docs/rastreabilidade-uc-013.md](docs/rastreabilidade-uc-013.md).
+Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔ PR): [docs/rastreabilidade-uc-013.md](rastreabilidade-uc-013.md).
 
 ---
 
@@ -91,7 +93,7 @@ Rastreabilidade completa (cada caso de teste ↔ teste automatizado ↔ task ↔
 
 ### 2.1 Diagrama de sequência
 
-![Diagrama de sequência do UC-013](docs/diagramas/uc-013-sequencia.svg)
+![Diagrama de sequência do UC-013](diagramas/uc-013-sequencia.svg)
 
 **Participantes:** Usuário, Interface, Serviço de pedidos, Pedido em rascunho e Persistência.
 
@@ -175,25 +177,25 @@ sequenceDiagram
 
 ### 2.2 Diagrama de classes
 
-O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs/diagrama-classes-uc-013.md](docs/diagrama-classes-uc-013.md). Classes usadas no UC-013:
+O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs/diagrama-classes-uc-013.md](diagrama-classes-uc-013.md). Classes usadas no UC-013:
 
 | Classe | Camada | Responsabilidade | Relacionamentos | Onde está |
 |---|---|---|---|---|
-| `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
-| `RascunhoSalvo` | Apresentação | Confirma o rascunho, lista os dados que faltam para gerar (passo 6) e oferece criar outro pedido ou voltar ao início | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
-| `useCriarPedido` | Apresentação (hook) | Estados `ocioso`, `carregando`, `sucesso` e `erro`; converte 400, 401, 404, 500 e falha de rede em mensagens | Usa `pedidoApi` | [useCriarPedido.js](frontend/src/compartilhado/hooks/useCriarPedido.js) |
-| `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão | Fala com o `PedidoController` por HTTP | [pedidoApi.js](frontend/src/compartilhado/api/pedidoApi.js) |
-| `PedidoForm` | Apresentação | Formulário: lê, valida e entrega os dados pelo `onSubmit`; cancelar limpa tudo | Compõe `SeletorDestinatario` e `CampoPedido`; usa `rascunho.js` | [PedidoForm.jsx](frontend/src/features/criar-pedido/components/PedidoForm.jsx) |
-| `SeletorDestinatario` | Apresentação | Modos nenhum, cadastrado e direto | Usa `CampoPedido` | [SeletorDestinatario.jsx](frontend/src/features/criar-pedido/components/SeletorDestinatario.jsx) |
-| `lerRascunho`, `validarRascunho` | Apresentação | Montam o corpo da requisição (`destinatarioId` **ou** `destinatario`) e validam no cliente | Usados pelo `PedidoForm` | [rascunho.js](frontend/src/features/criar-pedido/rascunho.js) |
-| `autenticar` | Apresentação (middleware) | Valida a sessão e preenche `req.contaId` | Protege as rotas do `PedidoController` | [autenticar.js](backend/src/compartilhado/auth/autenticar.js) |
-| `PedidoController` | Apresentação | Recebe a requisição HTTP e responde com o resultado | Delega ao `PedidoService`; lê os repositórios nas listas | [PedidoController.js](backend/src/pedidos/controller/PedidoController.js) |
-| `tratarErro` | Apresentação (middleware) | Converte erros do domínio nas respostas do contrato (400, 401, 404, 500) | Recebe os erros lançados pelo serviço | [tratarErro.js](backend/src/pedidos/controller/tratarErro.js) |
-| `PedidoService` | Aplicação | Coordena o caso de uso: valida, resolve categoria e destinatário, cria, grava | Usa `PedidoPolicy` e `Pedido`; depende das interfaces dos repositórios | [PedidoService.js](backend/src/pedidos/service/PedidoService.js) |
-| `PedidoPolicy` | Domínio | Valida e normaliza os dados (RN-007, RN-008) | Devolve a lista de `Problema` | [PedidoPolicy.js](backend/src/pedidos/domain/PedidoPolicy.js) |
-| `Pedido` | Domínio | Nasce como rascunho, guarda a fotografia e sabe o que falta para gerar | Compõe a fotografia do destinatário; referencia a categoria | [Pedido.js](backend/src/pedidos/domain/Pedido.js) |
-| Erros do domínio | Domínio | `DadosInvalidosError`, `SessaoInvalidaError`, `DestinatarioNaoEncontradoError`, `FalhaAoSalvarError` | Herdam de `Error` | [erros.js](backend/src/pedidos/domain/erros.js) |
-| `...RepositorySqlite` | Infraestrutura | Gravam e consultam no SQLite, sempre filtrando por conta | Realizam os contratos usados pelo serviço | [repositorios.js](backend/src/pedidos/repository/repositorios.js) |
+| `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](../frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
+| `RascunhoSalvo` | Apresentação | Confirma o rascunho, lista os dados que faltam para gerar (passo 6) e oferece criar outro pedido ou voltar ao início | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](../frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
+| `useCriarPedido` | Apresentação (hook) | Estados `ocioso`, `carregando`, `sucesso` e `erro`; converte 400, 401, 404, 500 e falha de rede em mensagens | Usa `pedidoApi` | [useCriarPedido.js](../frontend/src/compartilhado/hooks/useCriarPedido.js) |
+| `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão | Fala com o `PedidoController` por HTTP | [pedidoApi.js](../frontend/src/compartilhado/api/pedidoApi.js) |
+| `PedidoForm` | Apresentação | Formulário: lê, valida e entrega os dados pelo `onSubmit`; cancelar limpa tudo | Compõe `SeletorDestinatario` e `CampoPedido`; usa `rascunho.js` | [PedidoForm.jsx](../frontend/src/features/criar-pedido/components/PedidoForm.jsx) |
+| `SeletorDestinatario` | Apresentação | Modos nenhum, cadastrado e direto | Usa `CampoPedido` | [SeletorDestinatario.jsx](../frontend/src/features/criar-pedido/components/SeletorDestinatario.jsx) |
+| `lerRascunho`, `validarRascunho` | Apresentação | Montam o corpo da requisição (`destinatarioId` **ou** `destinatario`) e validam no cliente | Usados pelo `PedidoForm` | [rascunho.js](../frontend/src/features/criar-pedido/rascunho.js) |
+| `autenticar` | Apresentação (middleware) | Valida a sessão e preenche `req.contaId` | Protege as rotas do `PedidoController` | [autenticar.js](../backend/src/compartilhado/auth/autenticar.js) |
+| `PedidoController` | Apresentação | Recebe a requisição HTTP e responde com o resultado | Delega ao `PedidoService`; lê os repositórios nas listas | [PedidoController.js](../backend/src/pedidos/controller/PedidoController.js) |
+| `tratarErro` | Apresentação (middleware) | Converte erros do domínio nas respostas do contrato (400, 401, 404, 500) | Recebe os erros lançados pelo serviço | [tratarErro.js](../backend/src/pedidos/controller/tratarErro.js) |
+| `PedidoService` | Aplicação | Coordena o caso de uso: valida, resolve categoria e destinatário, cria, grava | Usa `PedidoPolicy` e `Pedido`; depende das interfaces dos repositórios | [PedidoService.js](../backend/src/pedidos/service/PedidoService.js) |
+| `PedidoPolicy` | Domínio | Valida e normaliza os dados (RN-007, RN-008) | Devolve a lista de `Problema` | [PedidoPolicy.js](../backend/src/pedidos/domain/PedidoPolicy.js) |
+| `Pedido` | Domínio | Nasce como rascunho, guarda a fotografia e sabe o que falta para gerar | Compõe a fotografia do destinatário; referencia a categoria | [Pedido.js](../backend/src/pedidos/domain/Pedido.js) |
+| Erros do domínio | Domínio | `DadosInvalidosError`, `SessaoInvalidaError`, `DestinatarioNaoEncontradoError`, `FalhaAoSalvarError` | Herdam de `Error` | [erros.js](../backend/src/pedidos/domain/erros.js) |
+| `...RepositorySqlite` | Infraestrutura | Gravam e consultam no SQLite, sempre filtrando por conta | Realizam os contratos usados pelo serviço | [repositorios.js](../backend/src/pedidos/repository/repositorios.js) |
 
 ---
 
@@ -255,9 +257,9 @@ PedidoForm (salvar) → lerRascunho → onSubmit(dados)
 
 ### 4.1 Front-end
 
-- **Interface:** a tela [`CriarPedidoPage`](frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) (rota `/pedidos/novo`, definida em [App.jsx](frontend/src/App.jsx)) com o formulário de título, situação, categoria, contexto e destinatário ([PedidoForm.jsx](frontend/src/features/criar-pedido/components/PedidoForm.jsx)).
-- **Montagem dos dados:** `salvar`, no `PedidoForm`, lê os campos com [`lerRascunho`](frontend/src/features/criar-pedido/rascunho.js), valida com `validarRascunho` e chama `onSubmit(dados)` com o corpo no formato do contrato. A página repassa para o hook [`useCriarPedido`](frontend/src/compartilhado/hooks/useCriarPedido.js).
-- **Envio ao back-end:** [`pedidoApi.criarPedido`](frontend/src/compartilhado/api/pedidoApi.js) (linhas 13 a 30). Em desenvolvimento, o Vite encaminha `/api` para a porta 3000 ([vite.config.js](frontend/vite.config.js)).
+- **Interface:** a tela [`CriarPedidoPage`](../frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) (rota `/pedidos/novo`, definida em [App.jsx](../frontend/src/App.jsx)) com o formulário de título, situação, categoria, contexto e destinatário ([PedidoForm.jsx](../frontend/src/features/criar-pedido/components/PedidoForm.jsx)).
+- **Montagem dos dados:** `salvar`, no `PedidoForm`, lê os campos com [`lerRascunho`](../frontend/src/features/criar-pedido/rascunho.js), valida com `validarRascunho` e chama `onSubmit(dados)` com o corpo no formato do contrato. A página repassa para o hook [`useCriarPedido`](../frontend/src/compartilhado/hooks/useCriarPedido.js).
+- **Envio ao back-end:** [`pedidoApi.criarPedido`](../frontend/src/compartilhado/api/pedidoApi.js) (linhas 13 a 30). Em desenvolvimento, o Vite encaminha `/api` para a porta 3000 ([vite.config.js](../frontend/vite.config.js)).
 
 ```js
 async criarPedido(dados) {
@@ -278,18 +280,18 @@ async criarPedido(dados) {
 }
 ```
 
-- **Resposta na tela:** com sucesso, o hook guarda o `pedido`, e a página mostra [`RascunhoSalvo`](frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) com `dadosFaltantesParaGerar`. Com 400, os `campos` voltam para o formulário, cada mensagem junto do seu campo; 401, 404, 500 e falha de rede viram mensagens em português.
+- **Resposta na tela:** com sucesso, o hook guarda o `pedido`, e a página mostra [`RascunhoSalvo`](../frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) com `dadosFaltantesParaGerar`. Com 400, os `campos` voltam para o formulário, cada mensagem junto do seu campo; 401, 404, 500 e falha de rede viram mensagens em português.
 
 ### 4.2 Back-end
 
-- **Endpoint:** [`app.js`, linha 29](backend/src/app.js) — `POST /api/pedidos`, protegido por `autenticar`.
-- **Recepção:** [`PedidoController.criar`](backend/src/pedidos/controller/PedidoController.js) chama o serviço com a conta da sessão e o corpo.
-- **Regras de negócio:** [`PedidoService.criarRascunho`](backend/src/pedidos/service/PedidoService.js) (linha 34) valida (RN-007, RN-008), exige categoria ativa, busca o destinatário só na conta (RN-003), cria o `Pedido` em rascunho com a fotografia e grava.
-- **Resposta:** `201` com o rascunho e `dadosFaltantesParaGerar`. Erros passam pelo [`tratarErro`](backend/src/pedidos/controller/tratarErro.js): 400 `DADOS_INVALIDOS` (com os campos), 401 `SESSAO_INVALIDA`, 404 `DESTINATARIO_NAO_ENCONTRADO`, 500 `FALHA_AO_SALVAR`.
+- **Endpoint:** [`app.js`, linha 29](../backend/src/app.js) — `POST /api/pedidos`, protegido por `autenticar`.
+- **Recepção:** [`PedidoController.criar`](../backend/src/pedidos/controller/PedidoController.js) chama o serviço com a conta da sessão e o corpo.
+- **Regras de negócio:** [`PedidoService.criarRascunho`](../backend/src/pedidos/service/PedidoService.js) (linha 34) valida (RN-007, RN-008), exige categoria ativa, busca o destinatário só na conta (RN-003), cria o `Pedido` em rascunho com a fotografia e grava.
+- **Resposta:** `201` com o rascunho e `dadosFaltantesParaGerar`. Erros passam pelo [`tratarErro`](../backend/src/pedidos/controller/tratarErro.js): 400 `DADOS_INVALIDOS` (com os campos), 401 `SESSAO_INVALIDA`, 404 `DESTINATARIO_NAO_ENCONTRADO`, 500 `FALHA_AO_SALVAR`.
 
 ### 4.3 Banco de dados (SQLite)
 
-Tabelas criadas em [banco.js](backend/src/pedidos/repository/banco.js); dados de teste em [seed.js](backend/src/pedidos/repository/seed.js).
+Tabelas criadas em [banco.js](../backend/src/pedidos/repository/banco.js); dados de teste em [seed.js](../backend/src/pedidos/repository/seed.js).
 
 | Tabela | Colunas | Observação |
 |---|---|---|
@@ -358,15 +360,15 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 | P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
 | P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | 12 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais o PR da revisão final | 13 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 47 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Isabella** | 48 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
 | **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
 
-O histórico completo está nos [commits](https://github.com/isabvenancio/atividades_aps/commits/main) e nos [pull requests](https://github.com/isabvenancio/atividades_aps/pulls?q=is%3Apr) do repositório. O painel de acompanhamento fica em [docs/plano-uc-013.md](docs/plano-uc-013.md), seção 7.
+O histórico completo está nos [commits](https://github.com/isabvenancio/atividades_aps/commits/main) e nos [pull requests](https://github.com/isabvenancio/atividades_aps/pulls?q=is%3Apr) do repositório. O painel de acompanhamento fica em [docs/plano-uc-013.md](plano-uc-013.md), seção 7.
