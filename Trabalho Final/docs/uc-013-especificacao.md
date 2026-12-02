@@ -11,7 +11,7 @@
 | Precondição | Sessão válida de Usuário. Não exige pedido anterior nem destinatário cadastrado |
 | Entradas | `titulo` (obrigatório); `situacao`, `categoriaId`, `contexto` e destinatário (opcionais nesta etapa) |
 | Destinatário | Escolhido da coleção própria (`destinatarioId`) **ou** informado direto (`destinatario` com nome, tipo e proximidade) |
-| Pós-condição (sucesso) | Pedido próprio no estado `rascunho`, com título e **fotografia** (cópia) dos dados informados. Nenhuma sugestão é gerada |
+| Pós-condição (sucesso) | Pedido próprio no estado `rascunho`, com título e **fotografia** (cópia) dos dados informados. O UC-013 não gera sugestão; a geração é a extensão opcional da seção 5.1 |
 | Pós-condição (falha/cancelamento) | Nenhum pedido novo é confirmado |
 | Requisitos | RF-013 · RN-003 (propriedade) · RN-007 (destinatário válido) · RN-008 (dados do pedido) |
 
@@ -171,6 +171,20 @@ Regras do contrato:
 - O corpo nunca informa a conta dona nem o estado; ambos vêm do servidor.
 - Nenhuma resposta revela dados de outra conta (RN-003).
 
+### 5.1 Extensão: geração da desculpa (P14 e P15)
+
+Acrescentada depois do PR final ([#37](https://github.com/isabvenancio/atividades_aps/pull/37) e [#38](https://github.com/isabvenancio/atividades_aps/pull/38)). Corresponde ao UC-017 (Gerar sugestão) e parte de um rascunho do UC-013. Todas as rotas exigem a sessão e respondem 404 `PEDIDO_NAO_ENCONTRADO` para pedido inexistente ou de outra conta (RN-003). Detalhes de configuração estão no [README do backend](../backend/README.md).
+
+| Rota | Sucesso | Erros principais |
+|---|---|---|
+| `POST /api/pedidos/:id/sugestoes` (cabeçalho opcional `Idempotency-Key`) | 201 `{ id, pedidoId, texto, formato: "texto", criadoEm }`; repetir devolve 200 com o mesmo texto | 400 `CHAVE_INVALIDA`; 409 `PEDIDO_JA_GERADO`; 422 `PEDIDO_INCOMPLETO` com `camposFaltantes` (RN-008); 500 `FALHA_AO_GERAR` |
+| `GET /api/pedidos/:id/sugestoes/audio/roteiro?papel=` | 200 `{ papel, texto }`, sem chamar o provedor | 400 `DADOS_INVALIDOS` (papel inválido); 409 `SUGESTAO_AUSENTE` |
+| `POST /api/pedidos/:id/sugestoes/audio?papel=` (sem corpo) | 201 `audio/mpeg` na primeira síntese; 200 do cache | 409 `SUGESTAO_AUSENTE`; 503 `AUDIO_SEM_CHAVE` e outros `AUDIO_*`; 500 `AUDIO_FALHA` |
+| `GET /api/pedidos/:id/sugestoes/imagem/cena?papel=` | 200 `{ papel, cena }` | 400 `DADOS_INVALIDOS`; 409 `SUGESTAO_AUSENTE` |
+| `POST /api/pedidos/:id/sugestoes/imagem?papel=` (sem corpo) | 201 com a imagem na primeira geração; 200 do cache | 409 `IMAGEM_EM_ANDAMENTO`; 402 `IMAGEM_SEM_CREDITOS`; 503 `IMAGEM_SEM_SESSAO` e outros `IMAGEM_*`; 500 `IMAGEM_FALHA` |
+
+Papéis aceitos: `automatico` (padrão), `chefia`, `parente` e `mecanico`. As chaves dos provedores ficam só no backend, que em desenvolvimento escuta em `127.0.0.1`.
+
 ## 6. Arquitetura
 
 Organização por funcionalidade, com camadas dentro do módulo. A estrutura base (backend, frontend e CI) vem da T00.
@@ -189,18 +203,23 @@ Trabalho Final/
 │   │   └── controller/       # PedidoController (POST /api/pedidos,
 │   │                         # GET /api/categorias, GET /api/destinatarios),
 │   │                         # tratarErro                                           → P05, P06, P12
+│   └── sugestoes/            # extensão: gerarSugestao, comporTexto, prepararMidia,
+│                             # gerarAudio, gerarImagem, elevenLabs, higgsfield      → P14
 └── frontend/src/
     ├── App.jsx               # rotas / e /pedidos/novo                              → P11
     ├── compartilhado/api/    # pedidoApi.js                                          → P10
     ├── compartilhado/hooks/  # useCriarPedido.js                                     → P10
     └── features/criar-pedido/
         ├── rascunho.js       # lerRascunho, validarRascunho                         → P08
+        ├── cenarios.js       # situações prontas da página inicial                  → P15
         ├── components/       # PedidoForm, CampoPedido, SeletorDestinatario,
         │                     # RascunhoSalvo                                        → P07 a P09, P11
+        │                     # DesculpaGerada, MidiasDaDesculpa, AudioDaDesculpa,
+        │                     # ImagemDaSituacao, useMidiaDaSugestao                 → P15
         └── pages/            # CriarPedidoPage                                      → P11
 ```
 
-Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite. Situação em 02/12/2026: P01 a P12 implementadas. O cliente da API e o hook ficaram em `compartilhado/`, e não em `features/criar-pedido/api`, como previsto no início.
+Dependências: `controller → service → domain` e `service → repository`. O domínio não importa Express nem SQLite. Situação em 02/12/2026: P01 a P12 implementadas, mais a extensão P14 e P15. O cliente da API e o hook ficaram em `compartilhado/`, e não em `features/criar-pedido/api`, como previsto no início.
 
 ## 7. Diagrama de sequência
 

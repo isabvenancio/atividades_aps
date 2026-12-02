@@ -7,7 +7,7 @@ São dois tipos de diagrama, com propósitos diferentes:
 1. **Diagrama de classes de domínio (seção 1):** só os conceitos do negócio (conta, pedido, destinatário e categoria) e como eles se relacionam. Não tem tela, controller nem banco.
 2. **Diagrama de classes de projeto (seção 2):** as classes que implementam o caso de uso, nas camadas **Apresentação**, **Aplicação**, **Domínio** e **Infraestrutura**. Para ficar legível, ele foi dividido em três partes: back-end, front-end e erros. A camada de cada classe aparece no estereótipo, por exemplo `«controller · Apresentação»`. A seção 2.4 mostra o banco de dados e como as classes viram tabelas.
 
-O documento reflete o código integrado na `feature/uc-013-criar-pedido-desculpa` com todas as tarefas do UC-013 (P01 a P12, D02, B01 e B02).
+O documento reflete o código integrado na `feature/uc-013-criar-pedido-desculpa` com todas as tarefas do UC-013 (P01 a P12, D02 e B01 a B03). A seção 2.5 mostra a extensão de geração (P14 e P15), integrada depois na `main`.
 
 Convenções usadas:
 - **Visibilidade:** `-` é privado e `+` é público. Os atributos das entidades são privados e só mudam pelas operações da própria classe (encapsulamento).
@@ -435,7 +435,7 @@ classDiagram
 
 Os repositórios aparecem aqui sem detalhes porque estão descritos na seção 2.1. O arquivo do banco fica em `backend/vazaapp.sqlite`, fora do Git; os testes usam um banco em memória (`:memory:`).
 
-O SQLite tem três tabelas, criadas por `abrirBanco` (`backend/src/pedidos/repository/banco.js`):
+O UC-013 usa três tabelas, criadas por `abrirBanco` (`backend/src/pedidos/repository/banco.js`):
 
 | Tabela | Colunas | Classe do modelo |
 |---|---|---|
@@ -444,6 +444,97 @@ O SQLite tem três tabelas, criadas por `abrirBanco` (`backend/src/pedidos/repos
 | `destinatarios` | `id`, `conta_id`, `nome`, `tipo`, `proximidade` | `Destinatario` |
 
 A composição `Pedido ◆— FotografiaDestinatario` vira colunas da própria tabela `pedidos`, e não uma tabela separada: a fotografia não tem identidade nem existe sem o pedido. Por isso alterar um registro de `destinatarios` não muda os pedidos já gravados (CA-013.3).
+
+A extensão (seção 2.5) acrescenta `sugestoes_texto` (um texto por pedido), `recados_audio` e `imagens_sugestao` (cache das mídias por papel), todas ligadas por chave estrangeira.
+
+### 2.5 Extensão: geração da desculpa (P14 e P15)
+
+Corresponde ao UC-017 (Gerar sugestão). Os módulos ficam em `backend/src/sugestoes` e em `frontend/src/features/criar-pedido`.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class criarRotaGeracao {
+        <<rota · Apresentação + Aplicação>>
+        +POST /api/pedidos/:id/sugestoes
+    }
+    class criarPreparoDeMidia {
+        <<middleware · Apresentação>>
+        +preparar(req, res, next) void
+    }
+    class criarRotasAudio {
+        <<rotas · Aplicação>>
+        +previa(req, res) void
+        +gerar(req, res) void
+    }
+    class criarRotasImagem {
+        <<rotas · Aplicação>>
+        +previa(req, res) void
+        +gerar(req, res) void
+    }
+    class comporTexto {
+        <<módulo · Domínio>>
+        +comporTexto(pedido : Pedido) String$
+    }
+    class roteiroDeVoz {
+        <<módulo · Domínio>>
+        +papeis : List~String~$
+        +montarRoteiro(pedido, papel) Roteiro$
+    }
+    class cenaDaImagem {
+        <<módulo · Domínio>>
+        +montarCena(pedido, papel) Cena$
+    }
+    class elevenLabs {
+        <<adaptador · Infraestrutura>>
+        +sintetizarTexto(texto : String) Buffer$
+    }
+    class higgsfield {
+        <<adaptador · Infraestrutura>>
+        +gerarImagemZ(cena : String) Imagem$
+    }
+    class Pedido {
+        <<entidade · Domínio>>
+        +dadosFaltantesParaGerar : List~String~
+    }
+    class DesculpaGerada {
+        <<componente · Apresentação>>
+    }
+    class MidiasDaDesculpa {
+        <<componente · Apresentação>>
+    }
+    class useMidiaDaSugestao {
+        <<hook · Apresentação>>
+    }
+    class pedidoApi {
+        <<cliente HTTP · Apresentação>>
+        +gerarSugestao(pedidoId)
+        +obterRoteiro(pedidoId, papel)
+        +gerarAudio(pedidoId, papel)
+        +obterCena(pedidoId, papel)
+        +gerarImagem(pedidoId, papel)
+    }
+
+    criarRotaGeracao ..> Pedido : verifica o que falta (RN-008)
+    criarRotaGeracao ..> comporTexto : usa
+    criarRotasAudio ..> criarPreparoDeMidia : depois de
+    criarRotasImagem ..> criarPreparoDeMidia : depois de
+    criarRotasAudio ..> roteiroDeVoz : usa
+    criarRotasAudio ..> elevenLabs : usa
+    criarRotasImagem ..> cenaDaImagem : usa
+    criarRotasImagem ..> higgsfield : usa
+    DesculpaGerada *-- "0..1" MidiasDaDesculpa
+    MidiasDaDesculpa ..> useMidiaDaSugestao : usa
+    useMidiaDaSugestao ..> pedidoApi : usa
+    pedidoApi ..> criarRotaGeracao : HTTP
+    pedidoApi ..> criarRotasAudio : HTTP
+    pedidoApi ..> criarRotasImagem : HTTP
+```
+
+Na interface, `AudioDaDesculpa` e `ImagemDaSituacao` são partes de `MidiasDaDesculpa`, e `CriarPedidoPage` mostra `DesculpaGerada` quando a geração é pedida.
+
+Diferença em relação ao UC-013: os módulos de `sugestoes/` recebem o banco e fazem as consultas SQL direto, sem serviço e repositório separados, e gravam o estado `com_sugestao`, que não está nas constantes do domínio. A regra de RN-008 é reaproveitada pela entidade `Pedido`.
 
 ## 3. Responsabilidades das classes
 
@@ -521,4 +612,5 @@ Todas as classes do diagrama estão implementadas. Se o código mudar, este docu
 
 - **`Pedido.paraResposta()` coloca o formato da resposta da API dentro da entidade.** Isso cria uma dependência do Domínio para um DTO da Aplicação (`RespostaPedido`), o sentido contrário ao da seção 4. Uma melhoria simples é mover essa conversão para o `PedidoService`, deixando o `Pedido` só com as regras.
 - **`Categoria` e `Destinatario` são entidades sem comportamento** nesta entrega, porque só são lidas (os cadastros são do UC-009 e do UC-027). Quando esses casos de uso existirem, regras como "só categoria ativa classifica pedido" podem passar para a própria `Categoria`.
-- **O `tratarErro` escolhe a resposta 500 pelo método HTTP** (`GET` → `FALHA_AO_CONSULTAR`, demais → `FALHA_AO_SALVAR`). Funciona com as três rotas atuais, mas uma rota nova que grave dados por `GET`, ou que só consulte por `POST`, receberia a mensagem errada.
+- **O `tratarErro` escolhe a resposta 500 pelo método HTTP e pela rota** (`GET` → `FALHA_AO_CONSULTAR`; as rotas de `/sugestoes` → `FALHA_AO_GERAR`, `AUDIO_FALHA` ou `IMAGEM_FALHA`; demais → `FALHA_AO_SALVAR`). Cada rota nova precisa ser lembrada ali, senão recebe a mensagem de salvar.
+- **A extensão (seção 2.5) não segue as camadas do UC-013:** acessa o SQLite direto e grava o estado `com_sugestao` por SQL. Para crescer, o ideal é um `SugestaoService` com repositório próprio e o estado nas constantes do domínio.

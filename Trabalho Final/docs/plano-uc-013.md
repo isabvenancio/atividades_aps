@@ -161,6 +161,14 @@ Dependência = "só faz merge depois de". Revisor = quem aprova o PR.
 - O `RascunhoSalvo` recebe `onNovoPedido` e `onVoltar`; a `CriarPedidoPage` liga os botões **Criar outro pedido** (`limpar` do hook) e **Voltar ao início** (`navigate('/')`).
 - **Pronto quando:** depois de salvar, os dois botões funcionam na tela, com testes, e `npm test`, `npm run lint` e `npm run build` passam no front.
 
+**P14 — API de geração de texto, áudio e imagem (extensão)** · Carolina · `carolina/vazaapp-api-geracao` · CSC-39 · depois do PR final
+- Rotas `/api/pedidos/:id/sugestoes` (texto) e de áudio (ElevenLabs) e imagem (Higgsfield), com dono do pedido, RN-008 na geração e cache no SQLite. Corresponde ao UC-017.
+- **Pronto quando:** repetir uma operação recupera o resultado salvo, um rascunho incompleto informa os campos pendentes e uma conta só acessa os próprios pedidos. 132 testes no back-end.
+
+**P15 — Interface de geração e mídias (extensão)** · Carolina · `carolina/vazaapp-interface-geracao` · CSC-40 · depende da P14
+- Nova identidade visual, situações prontas na página inicial, botão **Gerar desculpa**, tela com o texto gerado, escolha de quem fala, prévias, áudio e imagem.
+- **Pronto quando:** a troca de papel atualiza as prévias e descarta a mídia anterior, áudio e imagem são gerados separadamente e o rascunho continua disponível. 82 testes no front-end.
+
 ### Fechamento
 
 **P13 — Documentação, evidências e PR final** · Isabella · `isabella/P13-documentacao-final` · CSC-5 · depende de todas · revisor: Matheus
@@ -199,6 +207,8 @@ Epic     CSC-2  UC-013 Criar pedido de desculpa
 ├── Bug    CSC-35 B01 Resposta 500 não registra o erro no servidor
 ├── Bug    CSC-36 B02 Erro do servidor continua no campo depois de corrigido
 ├── Bug    CSC-38 B03 Tela de rascunho salvo sem caminho para voltar ou criar outro pedido
+├── Task   CSC-39 P14 Gerar texto, áudio e imagem na API do VazaApp
+├── Task   CSC-40 P15 Atualizar a interface para criar desculpas e visualizar mídias
 └── Task   CSC-5  P13 Documentação, evidências e PR final
 Task       CSC-3  T00 Estruturar o repositório (pré-requisito)
 ```
@@ -230,7 +240,9 @@ Colunas: **A fazer → Fazendo → Em análise → Feito**.
 | B01 | Isabella | `isabella/B01-log-erro-500` | CSC-35 | Carolina | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | Feito |
 | B02 | Isabella | `isabella/B02-erros-servidor-formulario` | CSC-36 | Matheus | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | Feito |
 | B03 | Isabella | `isabella/B03-acoes-rascunho-salvo` | CSC-38 | — | [#32](https://github.com/isabvenancio/atividades_aps/pull/32), [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
-| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
+| P14 | Carolina | `carolina/vazaapp-api-geracao` | CSC-39 | — | [#37](https://github.com/isabvenancio/atividades_aps/pull/37) | Feito |
+| P15 | Carolina | `carolina/vazaapp-interface-geracao` | CSC-40 | — | [#38](https://github.com/isabvenancio/atividades_aps/pull/38) | Feito |
+| P13 | Isabella | `isabella/P13-documentacao-final` | CSC-5 | Matheus | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31) a [#36](https://github.com/isabvenancio/atividades_aps/pull/36), mais o PR da atualização P14/P15 | Feito |
 
 O status é o do Jira em 02/12/2026. A P10, a P11 e a P12 foram entregues em 30/11/2026 e passaram para Feito, com link do PR e evidências, depois da verificação do fluxo completo pela tela.
 

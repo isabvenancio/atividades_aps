@@ -5,7 +5,7 @@ Isabella Barela Venancio · Carolina Yumi Toyota · Matheus Lara Campos · Gabri
 
 Este documento segue os seis itens pedidos para a apresentação. Todos os documentos e diagramas citados estão nesta pasta (`Trabalho Final/docs/`); o código está em `Trabalho Final/backend` e `Trabalho Final/frontend`.
 
-> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 58 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`.
+> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 132 testes no back-end e 82 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`. Depois dele, a P14 e a P15 ([#37](https://github.com/isabvenancio/atividades_aps/pull/37) e [#38](https://github.com/isabvenancio/atividades_aps/pull/38)) acrescentaram uma extensão opcional que gera o texto da desculpa, um recado de voz e uma imagem a partir do rascunho (seção 2.3).
 
 ---
 
@@ -51,7 +51,7 @@ Documentos de análise de origem, nesta pasta: [casos de uso](analise/casos_de_u
 
 **Pós-condições**
 
-- **Sucesso:** pedido próprio registrado como rascunho, com título e fotografia dos dados disponíveis; nenhuma sugestão é gerada.
+- **Sucesso:** pedido próprio registrado como rascunho, com título e fotografia dos dados disponíveis. O UC-013 não gera sugestão; a geração é um passo seguinte e opcional (seção 2.3).
 - **Falha ou cancelamento:** nenhum pedido novo é confirmado.
 
 Detalhes, decisões adotadas e contrato da API: [docs/uc-013-especificacao.md](uc-013-especificacao.md).
@@ -181,10 +181,10 @@ O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs
 
 | Classe | Camada | Responsabilidade | Relacionamentos | Onde está |
 |---|---|---|---|---|
-| `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](../frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
-| `RascunhoSalvo` | Apresentação | Confirma o rascunho, lista os dados que faltam para gerar (passo 6) e oferece criar outro pedido ou voltar ao início | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](../frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
+| `CriarPedidoPage` | Apresentação | Tela da rota `/pedidos/novo`: carrega categorias e destinatários, liga o formulário ao hook e mostra o rascunho salvo ou, na extensão, a desculpa gerada | Compõe `PedidoForm` e `RascunhoSalvo`; usa `useCriarPedido` e `pedidoApi` | [CriarPedidoPage.jsx](../frontend/src/features/criar-pedido/pages/CriarPedidoPage.jsx) |
+| `RascunhoSalvo` | Apresentação | Confirma o rascunho, lista os dados que faltam para gerar (passo 6) e oferece criar outra desculpa ou voltar ao início; sem dados faltando, oferece também gerar a desculpa | Recebe `dadosFaltantesParaGerar` da resposta | [RascunhoSalvo.jsx](../frontend/src/features/criar-pedido/components/RascunhoSalvo.jsx) |
 | `useCriarPedido` | Apresentação (hook) | Estados `ocioso`, `carregando`, `sucesso` e `erro`; converte 400, 401, 404, 500 e falha de rede em mensagens | Usa `pedidoApi` | [useCriarPedido.js](../frontend/src/compartilhado/hooks/useCriarPedido.js) |
-| `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão | Fala com o `PedidoController` por HTTP | [pedidoApi.js](../frontend/src/compartilhado/api/pedidoApi.js) |
+| `pedidoApi` | Apresentação (cliente HTTP) | Faz as chamadas `POST /api/pedidos`, `GET /api/categorias` e `GET /api/destinatarios` com o cabeçalho da sessão; na extensão, também as rotas de `/sugestoes` | Fala com o `PedidoController` por HTTP | [pedidoApi.js](../frontend/src/compartilhado/api/pedidoApi.js) |
 | `PedidoForm` | Apresentação | Formulário: lê, valida e entrega os dados pelo `onSubmit`; cancelar limpa tudo | Compõe `SeletorDestinatario` e `CampoPedido`; usa `rascunho.js` | [PedidoForm.jsx](../frontend/src/features/criar-pedido/components/PedidoForm.jsx) |
 | `SeletorDestinatario` | Apresentação | Modos nenhum, cadastrado e direto | Usa `CampoPedido` | [SeletorDestinatario.jsx](../frontend/src/features/criar-pedido/components/SeletorDestinatario.jsx) |
 | `lerRascunho`, `validarRascunho` | Apresentação | Montam o corpo da requisição (`destinatarioId` **ou** `destinatario`) e validam no cliente | Usados pelo `PedidoForm` | [rascunho.js](../frontend/src/features/criar-pedido/rascunho.js) |
@@ -196,6 +196,29 @@ O diagrama completo (domínio, projeto em camadas, erros e banco) está em [docs
 | `Pedido` | Domínio | Nasce como rascunho, guarda a fotografia e sabe o que falta para gerar | Compõe a fotografia do destinatário; referencia a categoria | [Pedido.js](../backend/src/pedidos/domain/Pedido.js) |
 | Erros do domínio | Domínio | `DadosInvalidosError`, `SessaoInvalidaError`, `DestinatarioNaoEncontradoError`, `FalhaAoSalvarError` | Herdam de `Error` | [erros.js](../backend/src/pedidos/domain/erros.js) |
 | `...RepositorySqlite` | Infraestrutura | Gravam e consultam no SQLite, sempre filtrando por conta | Realizam os contratos usados pelo serviço | [repositorios.js](../backend/src/pedidos/repository/repositorios.js) |
+
+### 2.3 Extensão: geração da desculpa (P14 e P15)
+
+Depois do PR final, a Carolina acrescentou uma extensão opcional nas tarefas P14 (API, CSC-39, [#37](https://github.com/isabvenancio/atividades_aps/pull/37)) e P15 (interface, CSC-40, [#38](https://github.com/isabvenancio/atividades_aps/pull/38)). O UC-013 continua terminando no rascunho salvo. A extensão é o passo seguinte, que corresponde ao **UC-017 (Gerar sugestão)** da análise: a partir de um rascunho completo, o sistema compõe o texto da desculpa e, se a pessoa pedir, um recado de voz e uma imagem da situação.
+
+- **RN-008** agora é aplicada de fato: só gera quem tem situação, categoria e destinatário. Sem eles, a API responde 422 `PEDIDO_INCOMPLETO` com `camposFaltantes`.
+- **RN-003:** todas as rotas novas usam `autenticar` e buscam o pedido pelo `id` **e** pela conta; pedido de outra conta responde 404.
+- **Idempotência:** repetir a geração devolve o texto já salvo (200), e áudio e imagem ficam guardados no SQLite e são reaproveitados.
+- **Provedores externos:** o texto é composto localmente, sem serviço externo. O áudio usa o ElevenLabs (chave em `backend/.env.local`), e a imagem usa o modelo Z Image do Higgsfield pela CLI (`npx higgsfield auth login`). Sem essas configurações, só o áudio e a imagem ficam indisponíveis (503); o texto e o rascunho funcionam.
+
+| Classe ou módulo | Camada | Responsabilidade | Onde está |
+|---|---|---|---|
+| `criarRotaGeracao` | Apresentação + Aplicação | `POST /api/pedidos/:id/sugestoes`: confere dono, estado e dados (RN-008), compõe o texto, grava em `sugestoes_texto` e muda o pedido para `com_sugestao` numa transação | [gerarSugestao.js](../backend/src/sugestoes/gerarSugestao.js) |
+| `comporTexto`, `contextoDoPedido` | Domínio (regras de redação) | Montam a mensagem a partir da situação, do contexto, da categoria, da relação e da proximidade | [comporTexto.js](../backend/src/sugestoes/comporTexto.js) |
+| `criarPreparoDeMidia` | Apresentação (middleware) | Confere o dono do pedido, o papel (`automatico`, `chefia`, `parente`, `mecanico`) e se já existe texto | [prepararMidia.js](../backend/src/sugestoes/prepararMidia.js) |
+| `criarRotasAudio`, `montarRoteiro` | Aplicação | Prévia do roteiro e síntese do recado de voz, com cache em `recados_audio` | [gerarAudio.js](../backend/src/sugestoes/gerarAudio.js), [roteiroDeVoz.js](../backend/src/sugestoes/roteiroDeVoz.js) |
+| `criarRotasImagem`, `montarCena` | Aplicação | Prévia da cena e geração da imagem, com reserva para evitar dois pedidos ao mesmo tempo e cache em `imagens_sugestao` | [gerarImagem.js](../backend/src/sugestoes/gerarImagem.js), [cenaDaImagem.js](../backend/src/sugestoes/cenaDaImagem.js) |
+| `sintetizarTexto`, `gerarImagemZ` | Infraestrutura | Adaptadores do ElevenLabs e da CLI do Higgsfield; convertem falhas do provedor em `ErroDeAudio` e `ErroImagem` | [elevenLabs.js](../backend/src/sugestoes/elevenLabs.js), [higgsfield.js](../backend/src/sugestoes/higgsfield.js) |
+| `DesculpaGerada` | Apresentação | Mostra o texto gerado, copia a mensagem e trata o erro (com os dados que faltam) | [DesculpaGerada.jsx](../frontend/src/features/criar-pedido/components/DesculpaGerada.jsx) |
+| `MidiasDaDesculpa`, `AudioDaDesculpa`, `ImagemDaSituacao`, `useMidiaDaSugestao` | Apresentação | Escolha de quem fala, prévias do roteiro e da cena, geração e exibição do áudio e da imagem | [components](../frontend/src/features/criar-pedido/components) |
+| `cenarios` | Apresentação | Situações prontas da página inicial (`/pedidos/novo?cenario=trabalho`, `aula`, `convite`) que preenchem o formulário | [cenarios.js](../frontend/src/features/criar-pedido/cenarios.js) |
+
+**Ponto de atenção:** os módulos de `sugestoes/` acessam o SQLite direto, sem passar por um serviço e um repositório como o UC-013, e o estado `com_sugestao` é gravado por SQL, sem estar nas constantes do domínio. Funciona e está testado, mas foge das camadas do restante do projeto; o [diagrama de classes](diagrama-classes-uc-013.md), seção 2.5, registra essa diferença.
 
 ---
 
@@ -220,14 +243,14 @@ Abrir `http://localhost:5173`.
 
 **Roteiro do fluxo principal pela interface:**
 
-1. Na página inicial, clicar em **Criar pedido de desculpa** (abre `/pedidos/novo`). A tela avisa que só o título é obrigatório e carrega as categorias e os destinatários da conta (passos 1 e 2).
+1. Na página inicial, clicar em **Criar uma desculpa** (abre `/pedidos/novo`). A tela avisa que só o título é obrigatório e carrega as categorias e os destinatários da conta (passos 1 e 2).
 2. Informar o título "Atraso na reunião", escolher a categoria **Trabalho** e, em Destinatário, **Escolher cadastrado → Rita** (passo 3, A2).
 3. Clicar em **Salvar rascunho** (passos 4 e 5).
-4. A tela mostra **"Rascunho salvo"** e lista **Situação** como o dado que falta para gerar uma sugestão (passo 6). Os botões **Criar outro pedido** e **Voltar ao início** abrem um formulário novo ou voltam à página inicial.
+4. A tela mostra **"Rascunho salvo"** e lista **Situação** como o dado que falta para gerar uma sugestão (passo 6). Os botões **Criar outra desculpa** e **Voltar ao início** abrem um formulário novo ou voltam à página inicial.
 
 Verificado em 02/12/2026: o `POST /api/pedidos` respondeu 201, e o pedido foi gravado na conta `conta-dev`, em `rascunho`, com a fotografia de Rita (colega / média, origem `cadastrado`).
 
-**Variações para mostrar em seguida** (com **Criar outro pedido**): só o título (A1, a tela lista Situação, Categoria e Destinatário); **Informar direto** com nome, tipo e proximidade (A3); título vazio, que mostra "Informe um título para o pedido." sem enviar (A5); **Cancelar**, que volta ao início sem gravar (A6).
+**Variações para mostrar em seguida** (com **Criar outra desculpa**): só o título (A1, a tela lista Situação, Categoria e Destinatário); **Informar direto** com nome, tipo e proximidade (A3); título vazio, que mostra "Informe um título para o pedido." sem enviar (A5); **Cancelar**, que volta ao início sem gravar (A6).
 
 **Para mostrar a resposta da API sem a tela** (PowerShell):
 
@@ -236,6 +259,8 @@ Invoke-RestMethod http://localhost:3000/api/pedidos -Method Post -ContentType "a
 ```
 
 A resposta traz o rascunho com `estado: "rascunho"`, a fotografia de Rita (`origem: "cadastrado"`) e `dadosFaltantesParaGerar: ["situacao"]`.
+
+**Extensão opcional: gerar a desculpa (P14 e P15).** Na página inicial, escolher uma situação pronta (por exemplo, **Trabalho**), escolher o destinatário **Rita** e clicar em **Gerar desculpa**. O rascunho é salvo e o texto aparece na tela, com **Copiar texto**. Em seguida, a seção **Mensagem de voz** mostra o roteiro de quem fala (automático, chefia, parente ou mecânico), e **Imagem da situação** mostra a cena. **Gerar áudio** precisa da chave do ElevenLabs (`.\configurar-audio.ps1` na pasta `backend`), e **Gerar imagem** precisa do login na CLI do Higgsfield. Sem eles, a tela informa que o recurso não está configurado, e o texto continua disponível.
 
 ---
 
@@ -284,10 +309,11 @@ async criarPedido(dados) {
 
 ### 4.2 Back-end
 
-- **Endpoint:** [`app.js`, linha 29](../backend/src/app.js) — `POST /api/pedidos`, protegido por `autenticar`.
+- **Endpoint:** [`app.js`, linha 32](../backend/src/app.js) — `POST /api/pedidos`, protegido por `autenticar`.
 - **Recepção:** [`PedidoController.criar`](../backend/src/pedidos/controller/PedidoController.js) chama o serviço com a conta da sessão e o corpo.
 - **Regras de negócio:** [`PedidoService.criarRascunho`](../backend/src/pedidos/service/PedidoService.js) (linha 34) valida (RN-007, RN-008), exige categoria ativa, busca o destinatário só na conta (RN-003), cria o `Pedido` em rascunho com a fotografia e grava.
 - **Resposta:** `201` com o rascunho e `dadosFaltantesParaGerar`. Erros passam pelo [`tratarErro`](../backend/src/pedidos/controller/tratarErro.js): 400 `DADOS_INVALIDOS` (com os campos), 401 `SESSAO_INVALIDA`, 404 `DESTINATARIO_NAO_ENCONTRADO`, 500 `FALHA_AO_SALVAR`.
+- **Extensão (P14, [#37](https://github.com/isabvenancio/atividades_aps/pull/37)):** `POST /api/pedidos/:id/sugestoes` (texto; 201 na primeira vez e 200 ao repetir, 404 `PEDIDO_NAO_ENCONTRADO`, 409 `PEDIDO_JA_GERADO`, 422 `PEDIDO_INCOMPLETO`, 500 `FALHA_AO_GERAR`); `GET .../sugestoes/audio/roteiro` e `POST .../sugestoes/audio`; `GET .../sugestoes/imagem/cena` e `POST .../sugestoes/imagem`. Todas exigem a sessão e o dono do pedido. O contrato está na [especificação](uc-013-especificacao.md), seção 5.
 
 ### 4.3 Banco de dados (SQLite)
 
@@ -296,8 +322,11 @@ Tabelas criadas em [banco.js](../backend/src/pedidos/repository/banco.js); dados
 | Tabela | Colunas | Observação |
 |---|---|---|
 | `pedidos` | `id`, `conta_id`, `titulo`, `estado`, `situacao`, `contexto`, `categoria_id` (FK), `categoria_nome`, `destinatario_nome`, `destinatario_tipo`, `destinatario_proximidade`, `destinatario_origem`, `criado_em` | A fotografia do destinatário fica nas colunas `destinatario_*` (CA-013.3) |
-| `categorias` | `id`, `nome`, `descricao`, `ativa` | Seed: Trabalho e Família ativas, Arquivada inativa |
+| `categorias` | `id`, `nome`, `descricao`, `ativa` | Seed: Trabalho, Família, Aula, Convites e Outros ativas; Arquivada inativa |
 | `destinatarios` | `id`, `conta_id`, `nome`, `tipo`, `proximidade` | Seed: Rita (`conta-dev`) e Caio (`conta-outra`) |
+| `sugestoes_texto` | `id`, `pedido_id` (FK, único), `chave_operacao`, `modelo`, `texto`, `criado_em` | Extensão P14: um texto por pedido; a chave de operação torna a geração idempotente |
+| `recados_audio` | `sugestao_id` (FK), `papel`, `roteiro`, `mp3` | Extensão P14: cache do áudio por papel e roteiro |
+| `imagens_sugestao` | `sugestao_id` (FK), `papel`, `cena`, `job_id`, `reserva`, `reserva_ate`, `tipo`, `bytes` | Extensão P14: cache da imagem e reserva enquanto o Higgsfield processa |
 
 ---
 
@@ -309,13 +338,13 @@ Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: 
 |---|---|---|
 | **Isabella** | T00 estrutura (CSC-3), P01 domínio (CSC-21), P02 serviço (CSC-22), P03 testes do serviço (CSC-27), D01 diagrama de classes (CSC-33), D02 layout (CSC-34), B01 log do erro 500 (CSC-35), B02 erros no formulário (CSC-36), B03 ações do rascunho salvo (CSC-38) | Feito |
 | | P13 documentação e PR final (CSC-5) | Feito |
-| **Carolina** | P04 SQLite (CSC-28), P05 POST e sessão (CSC-23), P06 GETs de apoio (CSC-29), correção do diagrama de casos de uso (CSC-37) | Feito |
+| **Carolina** | P04 SQLite (CSC-28), P05 POST e sessão (CSC-23), P06 GETs de apoio (CSC-29), correção do diagrama de casos de uso (CSC-37), P14 API de geração (CSC-39), P15 interface de geração (CSC-40) | Feito |
 | **Matheus** | P07 formulário (CSC-24), P08 validação e destinatário (CSC-25), P09 testes do front (CSC-30) | Feito |
 | **Gabriela** | P10 cliente da API (CSC-31), P11 página de criação (CSC-26), P12 testes de integração (CSC-32) | Feito |
 
-As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto não tem itens abertos.
+As histórias CSC-8 e CSC-9, a P13, a P14, a P15 e o épico CSC-2 estão em Feito. O projeto não tem itens abertos.
 
-**Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (80 no back-end e 58 no front-end), diagrama de classes, rastreabilidade e CI.
+**Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (132 no back-end e 82 no front-end), extensão de geração de texto, áudio e imagem, diagrama de classes, rastreabilidade e CI.
 
 **Pendente:** nada. O PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) foi integrado na `main` em 02/12/2026, com o CI aprovado. O GIF do fluxo, previsto na P13, foi substituído pela demonstração ao vivo.
 
@@ -324,6 +353,7 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 - Alguns PRs foram integrados na `main` em vez da branch de feature (#5 a #9, #16, #18 a #20 e #23), por causa da base padrão do GitHub e do aviso "Compare & pull request". A branch de feature foi realinhada com a `main` sem reescrever o histórico; os detalhes estão no plano.
 - Vários PRs foram integrados sem revisão registrada no GitHub.
 - A revisão encontrou dois defeitos, registrados como Bug: a resposta 500 não deixava registro (B01) e o erro do servidor continuava no campo depois de corrigido (B02). A revisão final, em 02/12, encontrou mais um (B03): a tela "Rascunho salvo" não tinha como voltar ao início nem criar outro pedido, e ganhou os botões **Criar outro pedido** e **Voltar ao início**.
+- A P14 e a P15 ([#37](https://github.com/isabvenancio/atividades_aps/pull/37) e [#38](https://github.com/isabvenancio/atividades_aps/pull/38)) foram integradas sem atualizar a documentação e sem ligar as tarefas ao épico no Jira. Isso foi corrigido em seguida, na P13.
 - O primeiro diagrama de classes foi refeito após o retorno do professor (D01), e o diagrama de casos de uso foi corrigido (CSC-37).
 - A parte da Gabriela (P10 a P12) só foi entregue em 30/11, no fim da segunda sprint. Até lá, a demonstração pela tela dependia dela; a página inicial (D02) foi feita para a interface não ficar vazia.
 - O cliente da API e o hook ficaram em `frontend/src/compartilhado/`, e não em `features/criar-pedido/api` como o plano previa; o diagrama de classes registra o local real.
@@ -360,14 +390,16 @@ As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto n
 | P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
 | P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | 14 |
+| P14 API de geração de texto, áudio e imagem | CSC-39 | `carolina/vazaapp-api-geracao` | [#37](https://github.com/isabvenancio/atividades_aps/pull/37) | 1 |
+| P15 Interface de geração e mídias | CSC-40 | `carolina/vazaapp-interface-geracao` | [#38](https://github.com/isabvenancio/atividades_aps/pull/38) | 1 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31) a [#36](https://github.com/isabvenancio/atividades_aps/pull/36), mais o PR desta atualização | 17 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 49 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
-| **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
+| **Isabella** | 52 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Carolina** | 9 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso; extensão de geração (texto, ElevenLabs e Higgsfield) e nova identidade visual com as telas de resultado |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
 
