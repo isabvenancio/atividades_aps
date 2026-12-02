@@ -6,7 +6,7 @@ const proximidades = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
 export default function SeletorDestinatario({ modo, onModoChange, destinatarios, erros }) {
   return (
     <>
-      <CampoPedido as="select" name="modoDestinatario" rotulo="Destinatário" erro={erros.destinatario}
+      <CampoPedido as="select" name="modoDestinatario" rotulo="Destinatário" erro={erros.modoDestinatario ?? erros.destinatario}
         value={modo} onChange={(evento) => onModoChange(evento.target.value)}>
         <option value="nenhum">Nenhum</option>
         <option value="cadastrado">Escolher cadastrado</option>

@@ -94,6 +94,59 @@ describe('pedidoApi', () => {
     });
   });
 
+  describe('gerarAudio', () => {
+    test('consulta o roteiro do papel antes de gerar o áudio', async () => {
+      const roteiro = { papel: 'parente', texto: 'Preciso da sua ajuda aqui em casa.' };
+      fetchMock.mockResolvedValueOnce({ ok: true, json: async () => roteiro });
+      const { signal } = new AbortController();
+      expect(await pedidoApi.obterRoteiro('a/b', 'automatico', signal)).toEqual({ sucesso: true, roteiro });
+      expect(fetchMock).toHaveBeenCalledWith('/api/pedidos/a%2Fb/sugestoes/audio/roteiro?papel=automatico', {
+        headers: { Authorization: 'Bearer dev:conta-dev' }, signal,
+      });
+    });
+    test('envia o id e o papel, sem texto livre, e retorna o áudio em MP3', async () => {
+      const audio = new Blob(['mp3'], { type: 'audio/mpeg' });
+      fetchMock.mockResolvedValueOnce({ ok: true, blob: async () => audio });
+      const { signal } = new AbortController();
+      expect(await pedidoApi.gerarAudio('a/b', 'parente', signal)).toEqual({ sucesso: true, audio });
+      expect(fetchMock).toHaveBeenCalledWith('/api/pedidos/a%2Fb/sugestoes/audio?papel=parente', {
+        method: 'POST', headers: { Authorization: 'Bearer dev:conta-dev', Accept: 'audio/mpeg, application/json' }, signal,
+      });
+    });
+
+    test('preserva a mensagem de erro da geração para a interface', async () => {
+      const erro = { erro: 'AUDIO_INDISPONIVEL', mensagem: 'Áudio indisponível.' };
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 503, json: async () => erro });
+      expect(await pedidoApi.gerarAudio('123', 'chefia')).toEqual({ sucesso: false, status: 503, erro });
+    });
+  });
+
+  describe('imagem da situação', () => {
+    test('consulta a cena e busca o binário pelo papel resolvido, sem enviar a desculpa', async () => {
+      const previa = { papel: 'mecanico', cena: 'Uma oficina com um carro no elevador.' };
+      const imagem = new Blob(['webp'], { type: 'image/webp' });
+      const { signal } = new AbortController();
+      fetchMock.mockResolvedValueOnce({ ok: true, json: async () => previa })
+        .mockResolvedValueOnce({ ok: true, blob: async () => imagem });
+      expect(await pedidoApi.obterCena('a/b', 'automatico', signal)).toEqual({ sucesso: true, previa });
+      expect(await pedidoApi.gerarImagem('a/b', 'mecanico', signal)).toEqual({ sucesso: true, imagem });
+      expect(fetchMock.mock.calls).toEqual([
+        ['/api/pedidos/a%2Fb/sugestoes/imagem/cena?papel=automatico', { headers: { Authorization: 'Bearer dev:conta-dev' }, signal }],
+        ['/api/pedidos/a%2Fb/sugestoes/imagem?papel=mecanico', { method: 'POST', headers: {
+          Authorization: 'Bearer dev:conta-dev', Accept: 'image/png, image/jpeg, image/webp, application/json',
+        }, signal }],
+      ]);
+    });
+
+    test('mantém o erro da API e rejeita conteúdos que o navegador não deveria exibir', async () => {
+      const erro = { mensagem: 'A conexão com o Higgsfield está indisponível.' };
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 503, json: async () => erro })
+        .mockResolvedValueOnce({ ok: true, blob: async () => new Blob(['x'], { type: 'text/html' }) });
+      expect(await pedidoApi.gerarImagem('abc', 'mecanico')).toEqual({ sucesso: false, status: 503, erro });
+      await expect(pedidoApi.gerarImagem('abc', 'mecanico')).rejects.toThrow('imagem válida');
+    });
+  });
+
   describe('listarCategorias', () => {
     test('200: retorna lista de categorias', async () => {
       const categorias = [

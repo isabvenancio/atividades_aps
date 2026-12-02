@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<title>VazaApp</title>
+<rect width="48" height="48" rx="11" fill="#163f3b"/>
+<path d="M7 14l15 4-3-11 8 10 12-4-6 8 7 1-13 6-13 14 4-13-11 3 10-9z" fill="#ffd179"/>
+<path d="M31 26l10-4 3 8-10 4z" fill="#f57856"/>
+<path d="M31 26l7 2 3-6" fill="none" stroke="#163f3b" stroke-width="1.4"/>
+</svg>
