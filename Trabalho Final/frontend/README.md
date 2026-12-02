@@ -9,11 +9,13 @@ Requer Node 20 ou superior. Para chamar a API, suba também o [backend](../backe
 ```bash
 cd "Trabalho Final/frontend"
 npm install
-npm run dev      # http://localhost:5173 (as chamadas /api vão para http://localhost:3000)
-npm test         # Vitest + Testing Library
-npm run lint     # ESLint
-npm run build    # build de produção em dist/
+npm run dev
 ```
+
+- `npm run dev` abre o front em http://localhost:5173; as chamadas `/api` vão para http://localhost:3000.
+- `npm test` roda os testes (Vitest + Testing Library), `npm run lint` roda o ESLint e `npm run build` gera o build de produção em `dist/`.
+
+Copie só os comandos: no `cmd` do Windows, um comentário com `#` na mesma linha vai junto como argumento, e o Vite passa a mostrar uma página em branco.
 
 ## Estrutura
 
