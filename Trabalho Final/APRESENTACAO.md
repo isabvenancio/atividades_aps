@@ -5,7 +5,7 @@ Isabella Barela Venancio · Carolina Yumi Toyota · Matheus Lara Campos · Gabri
 
 Este documento segue os seis itens pedidos para a apresentação. Todos os artefatos citados estão nesta pasta (`Trabalho Final/`).
 
-> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 56 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas; falta só o PR final da branch de feature para a `main`.
+> **Situação em 02/12/2026:** o UC-013 está implementado de ponta a ponta (interface, API REST e banco de dados) e testado: 80 testes no back-end e 56 no front-end, com lint, build e CI aprovados. Todas as tarefas do Jira estão concluídas, e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) levou a branch de feature para a `main`.
 
 ---
 
@@ -238,16 +238,16 @@ Projeto **CSC** no Jira: <https://uem-team-rgets2wn.atlassian.net>. Hierarquia: 
 | Integrante | Tarefas | Estado em 02/12 |
 |---|---|---|
 | **Isabella** | T00 estrutura (CSC-3), P01 domínio (CSC-21), P02 serviço (CSC-22), P03 testes do serviço (CSC-27), D01 diagrama de classes (CSC-33), D02 layout (CSC-34), B01 log do erro 500 (CSC-35), B02 erros no formulário (CSC-36) | Feito |
-| | P13 documentação e PR final (CSC-5) | Fazendo |
+| | P13 documentação e PR final (CSC-5) | Feito |
 | **Carolina** | P04 SQLite (CSC-28), P05 POST e sessão (CSC-23), P06 GETs de apoio (CSC-29), correção do diagrama de casos de uso (CSC-37) | Feito |
 | **Matheus** | P07 formulário (CSC-24), P08 validação e destinatário (CSC-25), P09 testes do front (CSC-30) | Feito |
 | **Gabriela** | P10 cliente da API (CSC-31), P11 página de criação (CSC-26), P12 testes de integração (CSC-32) | Feito |
 
-As histórias CSC-8 e CSC-9 estão em Feito. O épico CSC-2 e a P13 fecham com o PR final.
+As histórias CSC-8 e CSC-9, a P13 e o épico CSC-2 estão em Feito. O projeto não tem itens abertos.
 
 **Concluído:** domínio, serviço, banco, API completa, formulário com validação, cliente da API, tela de criação e de rascunho salvo, layout, testes (80 no back-end e 56 no front-end), diagrama de classes, rastreabilidade e CI.
 
-**Pendente:** o PR final da branch de feature para a `main`. O GIF do fluxo, previsto na P13, foi substituído pela demonstração ao vivo.
+**Pendente:** nada. O PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) foi integrado na `main` em 02/12/2026, com o CI aprovado. O GIF do fluxo, previsto na P13, foi substituído pela demonstração ao vivo.
 
 **Problemas encontrados:**
 
@@ -289,15 +289,15 @@ As histórias CSC-8 e CSC-9 estão em Feito. O épico CSC-2 e a P13 fecham com o
 | P10 Cliente da API e hook | CSC-31 | `gabriela/P10-cliente-api-hook` | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | 2 |
 | P11 Página de criação | CSC-26 | `gabriela/P11-pagina-criar-pedido` | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | 2 |
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24) e o PR final | em andamento |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30) | 11 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 42 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01 e B02; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Isabella** | 45 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01 e B02; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
 | **Carolina** | 7 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
 
-O histórico completo está nos [commits](https://github.com/isabvenancio/atividades_aps/commits/feature/uc-013-criar-pedido-desculpa) e nos [pull requests](https://github.com/isabvenancio/atividades_aps/pulls?q=is%3Apr) do repositório. O painel de acompanhamento fica em [docs/plano-uc-013.md](docs/plano-uc-013.md), seção 7.
+O histórico completo está nos [commits](https://github.com/isabvenancio/atividades_aps/commits/main) e nos [pull requests](https://github.com/isabvenancio/atividades_aps/pulls?q=is%3Apr) do repositório. O painel de acompanhamento fica em [docs/plano-uc-013.md](docs/plano-uc-013.md), seção 7.
