@@ -1,6 +1,6 @@
 # UC-013 — Rastreabilidade
 
-Liga os requisitos e cenários do UC-013 aos testes automatizados, às tasks, ao Jira e aos PRs. Situação em 02/12/2026: P01 a P13, D01, D02 e B01 a B03 integradas, e o UC-013 está na `main` pelo PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30). 80 testes no back-end e 58 no front-end.
+Liga os requisitos e cenários do UC-013 aos testes automatizados, às tasks, ao Jira e aos PRs. Situação em 02/12/2026: P01 a P15, D01, D02 e B01 a B03 integradas, e o UC-013 está na `main` pelo PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30). 132 testes no back-end e 82 no front-end.
 
 Este conteúdo preenche os campos "Tarefas relacionadas" e "Casos de teste relacionados" do UC-013, que estavam "A definir" no documento de casos de uso.
 
@@ -31,6 +31,8 @@ Este conteúdo preenche os campos "Tarefas relacionadas" e "Casos de teste relac
 
 O fluxo principal também foi verificado pela tela em 02/12/2026: o `POST /api/pedidos` respondeu 201, a tela mostrou "Rascunho salvo", e o pedido foi gravado com a fotografia do destinatário.
 
+**Extensão de geração (P14 e P15):** `geracao.test.js` (RN-008 com 422, idempotência, 404 de outra conta, 409 já gerado), `audio.test.js`, `imagem.test.js` e `higgsfield.test.js` no back-end; `GerarDesculpa.test.jsx`, `MidiasDaDesculpa.test.jsx` e `CriarPedidoCenarios.test.jsx` no front-end.
+
 ## 3. Tasks ↔ Jira ↔ PRs
 
 | Task | Jira | PR | Situação |
@@ -50,9 +52,11 @@ O fluxo principal também foi verificado pela tela em 02/12/2026: o `POST /api/p
 | B01 Erro 500 sem registro | CSC-35 | [#18](https://github.com/isabvenancio/atividades_aps/pull/18) | Feito |
 | B02 Erros do servidor no formulário | CSC-36 | [#19](https://github.com/isabvenancio/atividades_aps/pull/19) | Feito |
 | B03 Ações da tela de rascunho salvo | CSC-38 | [#32](https://github.com/isabvenancio/atividades_aps/pull/32), [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
+| P14 API de geração (extensão) | CSC-39 | [#37](https://github.com/isabvenancio/atividades_aps/pull/37) | Feito |
+| P15 Interface de geração (extensão) | CSC-40 | [#38](https://github.com/isabvenancio/atividades_aps/pull/38) | Feito |
 | P10 Cliente da API | CSC-31 | [#25](https://github.com/isabvenancio/atividades_aps/pull/25) | Feito |
 | P11 Página de criação | CSC-26 | [#26](https://github.com/isabvenancio/atividades_aps/pull/26), [#27](https://github.com/isabvenancio/atividades_aps/pull/27) | Feito |
 | P12 Testes de integração | CSC-32 | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | Feito |
-| P13 Documentação e PR final | CSC-5 | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31), [#32](https://github.com/isabvenancio/atividades_aps/pull/32) e [#33](https://github.com/isabvenancio/atividades_aps/pull/33) | Feito |
+| P13 Documentação e PR final | CSC-5 | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31) a [#36](https://github.com/isabvenancio/atividades_aps/pull/36), mais o PR da atualização P14/P15 | Feito |
 
 Atualizar esta tabela e a do painel do plano quando cada PR for integrado.
