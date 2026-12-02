@@ -392,13 +392,13 @@ As histórias CSC-8 e CSC-9, a P13, a P14, a P15 e o épico CSC-2 estão em Feit
 | P12 Testes de integração | CSC-32 | `gabriela/P12-testes-integracao-api` | [#28](https://github.com/isabvenancio/atividades_aps/pull/28) | 1 |
 | P14 API de geração de texto, áudio e imagem | CSC-39 | `carolina/vazaapp-api-geracao` | [#37](https://github.com/isabvenancio/atividades_aps/pull/37) | 1 |
 | P15 Interface de geração e mídias | CSC-40 | `carolina/vazaapp-interface-geracao` | [#38](https://github.com/isabvenancio/atividades_aps/pull/38) | 1 |
-| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31) a [#36](https://github.com/isabvenancio/atividades_aps/pull/36), mais o PR desta atualização | 17 |
+| P13 Documentação e PR final | CSC-5 | `isabella/P13-documentacao-final` | [#20](https://github.com/isabvenancio/atividades_aps/pull/20), [#22](https://github.com/isabvenancio/atividades_aps/pull/22), [#24](https://github.com/isabvenancio/atividades_aps/pull/24), [#29](https://github.com/isabvenancio/atividades_aps/pull/29) e o PR final [#30](https://github.com/isabvenancio/atividades_aps/pull/30), mais [#31](https://github.com/isabvenancio/atividades_aps/pull/31) a [#36](https://github.com/isabvenancio/atividades_aps/pull/36) e [#39](https://github.com/isabvenancio/atividades_aps/pull/39) | 18 |
 
 **Contribuição de cada integrante no código do UC-013** (`Trabalho Final/`, sem contar merges):
 
 | Integrante | Commits | O que desenvolveu |
 |---|---|---|
-| **Isabella** | 52 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
+| **Isabella** | 53 | Estrutura do repositório e CI; domínio (`Pedido`, `PedidoPolicy`, erros); `PedidoService` e seus testes; layout e página inicial; correções B01, B02 e B03; diagrama de classes; especificação, plano, rastreabilidade e esta apresentação; integração dos PRs |
 | **Carolina** | 9 | Banco SQLite e seed; repositórios; sessão provisória (`autenticar`); `POST /api/pedidos`; `GET /api/categorias` e `/api/destinatarios`; tratamento de erros da API; correção do diagrama de casos de uso; extensão de geração (texto, ElevenLabs e Higgsfield) e nova identidade visual com as telas de resultado |
 | **Matheus** | 6 | `PedidoForm`, `CampoPedido`, `SeletorDestinatario` e `rascunho.js`; validação no cliente; testes do formulário |
 | **Gabriela** | 5 | Cliente da API (`pedidoApi`) e hook `useCriarPedido`; página `CriarPedidoPage`, tela `RascunhoSalvo` e rota `/pedidos/novo`; testes de integração da API e documentação dos endpoints no `backend/README.md` |
