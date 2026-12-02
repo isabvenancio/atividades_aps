@@ -23,7 +23,9 @@ afterEach(() => banco.close());
 test('a busca por ID e a listagem excluem categorias inativas', () => {
   expect(categorias.buscarAtivaPorId('cat-trabalho')).toEqual({ id: 'cat-trabalho', nome: 'Trabalho' });
   expect(categorias.buscarAtivaPorId('cat-arquivada')).toBeNull();
-  expect(categorias.listarAtivas().map((categoria) => categoria.id)).toEqual(['cat-familia', 'cat-trabalho']);
+  expect(categorias.listarAtivas().map((categoria) => categoria.id)).toEqual([
+    'cat-aula', 'cat-convites', 'cat-familia', 'cat-outros', 'cat-trabalho',
+  ]);
 });
 
 test('um destinatário só aparece nas consultas da própria conta', () => {

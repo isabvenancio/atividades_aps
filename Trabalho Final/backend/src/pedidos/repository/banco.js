@@ -38,6 +38,34 @@ function abrirBanco(arquivo = process.env.SQLITE_PATH || arquivoPadrao) {
         destinatario_origem TEXT,
         criado_em TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS sugestoes_texto (
+        id TEXT NOT NULL PRIMARY KEY,
+        pedido_id TEXT NOT NULL UNIQUE REFERENCES pedidos(id) ON DELETE CASCADE,
+        chave_operacao TEXT NOT NULL,
+        modelo TEXT NOT NULL,
+        texto TEXT NOT NULL,
+        criado_em TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS recados_audio (
+        sugestao_id TEXT NOT NULL REFERENCES sugestoes_texto(id) ON DELETE CASCADE,
+        papel TEXT NOT NULL,
+        roteiro TEXT NOT NULL,
+        mp3 BLOB NOT NULL CHECK(length(mp3) > 0),
+        PRIMARY KEY (sugestao_id, papel, roteiro)
+      );
+      CREATE TABLE IF NOT EXISTS imagens_sugestao (
+        sugestao_id TEXT NOT NULL REFERENCES sugestoes_texto(id) ON DELETE CASCADE,
+        papel TEXT NOT NULL,
+        cena TEXT NOT NULL,
+        job_id TEXT,
+        reserva TEXT,
+        reserva_ate INTEGER,
+        tipo TEXT,
+        bytes BLOB,
+        PRIMARY KEY (sugestao_id, papel, cena),
+        CHECK ((bytes IS NULL AND tipo IS NULL) OR
+          (bytes IS NOT NULL AND length(bytes) > 0 AND tipo IS NOT NULL AND tipo IN ('image/jpeg', 'image/png', 'image/webp')))
+      );
     `))();
     return banco;
   } catch (erro) {

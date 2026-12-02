@@ -4,7 +4,7 @@ API do VazaApp. Módulos por funcionalidade, com as camadas dentro de cada um (`
 
 ## Como rodar
 
-Requer Node 20 ou superior. A partir da raiz do repositório:
+Requer Node 20.12 ou superior. Em desenvolvimento, a API escuta em `127.0.0.1` para que o acesso aos provedores de mídia fique restrito ao computador. A partir da raiz do repositório:
 
 ```bash
 cd "Trabalho Final/backend"
@@ -37,9 +37,33 @@ backend/
 ## Dados de desenvolvimento
 O backend usa SQLite com `better-sqlite3`. Por padrão, o arquivo fica em `backend/vazaapp.sqlite`. Defina `SQLITE_PATH` para usar outro arquivo ou passe `:memory:` a `abrirBanco` nos testes.
 
-`npm run seed` prepara duas categorias ativas, Trabalho e Família, e uma arquivada. A conta de desenvolvimento `conta-dev` tem a destinatária Rita (`dest-rita`). A segunda conta, `conta-outra`, tem Caio (`dest-caio`). A carga pode ser repetida e preserva os dados já gravados.
+`npm run seed` prepara as categorias ativas Aula, Convites, Família, Outros e Trabalho, além de uma arquivada. A conta de desenvolvimento `conta-dev` tem a destinatária Rita (`dest-rita`). A segunda conta, `conta-outra`, tem Caio (`dest-caio`). A carga pode ser repetida e preserva os dados já gravados.
+
+## Geração local de texto
+
+`POST /api/pedidos/:id/sugestoes` usa o rascunho da conta autenticada. A situação, o título, o contexto e a categoria ajudam a identificar o compromisso. A relação e a proximidade com o destinatário orientam o tom. A composição funciona no processo Node e salva o primeiro texto no SQLite na mesma transação que marca o pedido como `com_sugestao`.
+
+A primeira resposta é HTTP 201 com `id`, `pedidoId`, `formato`, `texto` e `criadoEm`. Repetir a operação recupera a mesma mensagem com HTTP 200. O cabeçalho opcional `Idempotency-Key` identifica a tentativa. Um rascunho incompleto retorna HTTP 422 com os campos pendentes. A rota também verifica se a categoria está ativa.
 
 Em desenvolvimento e nos testes, o cabeçalho `Authorization: Bearer dev:conta-dev` identifica a sessão. Em produção esse mecanismo fica desativado. O rascunho pertence à conta identificada pelo cabeçalho.
+
+## Áudio com ElevenLabs
+
+Preencha `ELEVENLABS_API_KEY` no arquivo `backend/.env.local` com uma chave do seu workspace que tenha permissão para converter texto em fala. A chave é lida só pelo backend. A configuração usa primeiro as variáveis de ambiente do processo, depois `.env.local` e depois `.env`. O suporte a esses arquivos usa o Node 20.12 ou superior.
+
+Depois de gerar a desculpa, escolha quem fala no recado. A prévia mostra o que essa pessoa diria ao usuário. A escolha automática considera o motivo do pedido. Na síntese, só o roteiro exibido segue ao ElevenLabs. O modelo padrão é o Eleven Flash v2.5 em português. Cada papel recebe uma voz Infinity da biblioteca do ElevenLabs. A chefia usa Elara, o parente usa Talia e o mecânico usa Eddie. `ELEVENLABS_VOICE_ID` permite usar a mesma voz para todos os papéis e `ELEVENLABS_MODEL_ID` muda o modelo. [Vozes da biblioteca](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices)
+
+`GET /api/pedidos/:id/sugestoes/audio/roteiro?papel=automatico` devolve `{papel, texto}` com o papel resolvido e o roteiro local. A prévia funciona sem chave e sem consumir créditos. Os valores aceitos são `automatico`, `chefia`, `parente` e `mecanico`.
+
+`POST /api/pedidos/:id/sugestoes/audio?papel=automatico` recebe a sessão e deve ser chamado sem corpo. A primeira síntese usa os créditos do workspace e responde HTTP 201 com `audio/mpeg`. O MP3 fica no SQLite. Pedidos repetidos do mesmo roteiro, papel e sugestão recuperam o áudio com HTTP 200, inclusive quando a escolha automática e a manual chegam ao mesmo papel. As duas rotas exigem que a sugestão de texto já exista. [Referência de conversão de texto em fala](https://elevenlabs.io/docs/api-reference/text-to-speech/convert)
+
+## Imagem da situação
+
+O backend usa a CLI oficial incluída nas dependências. Na pasta `backend`, execute `npx higgsfield auth login` e autorize a conta no navegador. Execute `npx higgsfield workspace list`, escolha o workspace com `npx higgsfield workspace set <id>` e confira o saldo com `npx higgsfield account status`. A sessão é mantida pela CLI no computador que executa o servidor. O botão **Gerar imagem** usa os créditos desse workspace. A consulta de cena e a recuperação de uma imagem salva são locais. [Documentação da CLI](https://github.com/higgsfield-ai/cli)
+
+A prévia em `GET /api/pedidos/:id/sugestoes/imagem/cena?papel=automatico` devolve `papel` e `cena`. O papel automático acompanha o recado de voz. A cena pode ser consultada mesmo sem gerar áudio. Também é possível escolher `chefia`, `parente` ou `mecanico`.
+
+`POST /api/pedidos/:id/sugestoes/imagem?papel=automatico` solicita uma imagem ao Z Image a partir da descrição da cena. As duas rotas usam a sessão do dono do pedido e dispensam corpo. O servidor responde com a imagem e o tipo de arquivo. A primeira geração retorna HTTP 201 e a cópia salva no SQLite retorna HTTP 200. Se a conexão cair depois de o provedor informar o identificador da geração, uma nova tentativa acompanha a mesma imagem.
 
 ## Contrato da API — UC-013
 

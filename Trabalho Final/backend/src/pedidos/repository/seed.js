@@ -13,6 +13,9 @@ function popularBanco(banco) {
   banco.transaction(() => {
     categoria.run('cat-trabalho', 'Trabalho', 'Situações do trabalho.', 1);
     categoria.run('cat-familia', 'Família', 'Situações em família.', 1);
+    categoria.run('cat-aula', 'Aula', 'Aulas e compromissos de estudo.', 1);
+    categoria.run('cat-convites', 'Convites', 'Encontros e compromissos sociais.', 1);
+    categoria.run('cat-outros', 'Outros', 'Outras situações do dia a dia.', 1);
     categoria.run('cat-arquivada', 'Arquivada', 'Categoria fora de uso.', 0);
     destinatario.run('dest-rita', 'conta-dev', 'Rita', 'colega', 'media');
     destinatario.run('dest-caio', 'conta-outra', 'Caio', 'amigo', 'alta');

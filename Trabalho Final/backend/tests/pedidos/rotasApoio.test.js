@@ -21,7 +21,10 @@ test('GET /api/categorias devolve apenas as categorias ativas no formato do form
   const resposta = await request(app).get('/api/categorias').set('Authorization', 'Bearer dev:conta-dev');
   expect(resposta.status).toBe(200);
   expect(resposta.body).toEqual([
+    { id: 'cat-aula', nome: 'Aula', descricao: 'Aulas e compromissos de estudo.' },
+    { id: 'cat-convites', nome: 'Convites', descricao: 'Encontros e compromissos sociais.' },
     { id: 'cat-familia', nome: 'Família', descricao: 'Situações em família.' },
+    { id: 'cat-outros', nome: 'Outros', descricao: 'Outras situações do dia a dia.' },
     { id: 'cat-trabalho', nome: 'Trabalho', descricao: 'Situações do trabalho.' },
   ]);
 });

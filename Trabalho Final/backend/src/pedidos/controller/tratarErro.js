@@ -32,6 +32,18 @@ function tratarErro(erro, req, res, next) {
       mensagem: 'Não foi possível carregar os dados. Tente novamente.',
     });
   }
+  if (req.route?.path === '/api/pedidos/:id/sugestoes') {
+    return res.status(500).json({
+      erro: 'FALHA_AO_GERAR',
+      mensagem: 'Não foi possível gerar o texto. Seu rascunho está salvo. Tente novamente.',
+    });
+  }
+  if (req.route?.path === '/api/pedidos/:id/sugestoes/audio') {
+    return res.status(500).json({ erro: 'AUDIO_FALHA', mensagem: 'Não foi possível preparar o áudio. O texto continua salvo.' });
+  }
+  if (req.route?.path === '/api/pedidos/:id/sugestoes/imagem') {
+    return res.status(500).json({ erro: 'IMAGEM_FALHA', mensagem: 'Não foi possível preparar a imagem. O texto continua salvo.' });
+  }
   return res.status(500).json({
     erro: 'FALHA_AO_SALVAR',
     mensagem: 'Não foi possível salvar o pedido. Tente novamente.',
